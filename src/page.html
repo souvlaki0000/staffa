@@ -666,9 +666,12 @@
           <div class="flow">
             <div class="split">
               <div class="bar"><span>Traded</span><span class="num">100 ETH</span></div>
-              <div class="bar fee"><span>2% fee</span><span class="num">2 ETH</span></div>
+              <div class="bar fee"><span>Fees</span><span class="num">2.25 ETH</span></div>
               <div class="halves" id="halves"></div>
-              <p class="fine">Same fee on buys and sells. For 20 seconds after launch, an anti-bot fee starts at 99% and falls to 2%.</p>
+              <p class="fine">
+                With half buys at 2% and half sells at 2.5%. For 20 seconds after launch, an anti-bot fee starts at 99% and falls to these
+                rates.
+              </p>
             </div>
             <div class="calc">
               <div>
@@ -775,7 +778,7 @@
           <h2>Three things to do here.</h2>
           <div class="uses">
             <article class="use">
-              <span class="num">2%</span><small>fee, and 60% of it goes to the reserve</small>
+              <span class="num">2%</span><small>fee on buys, 2.5% on sells</small>
               <h3>Trade</h3>
               <p>
                 Buy with ETH or sell for ETH straight from the app. Before you sign, it shows what you get and what the reserve would pay
@@ -1260,8 +1263,8 @@
           <h2 id="docs-overview">Overview</h2>
           <p>
             STAFFA is a token on Base, launched on <a href="https://www.clanker.world" target="_blank" rel="noopener">Clanker</a>. The
-            supply is fixed at one billion and all of it starts in the public pool. Each trade pays a 2% fee in ETH, and 60% of that fee
-            goes to the reserve contract.
+            supply is fixed at one billion and all of it starts in the public pool. Buys pay a 2% fee and sells pay 2.5%, in ETH. Clanker
+            keeps 0.5% of each trade. Of the rest, 80% goes to the reserve contract and 20% to the team.
           </p>
           <p>
             The reserve splits what it receives in two. Half is shared between stakers every 8 hours. Half stays and backs every token in
@@ -1302,16 +1305,16 @@
           </p>
           <h2 id="docs-control">Who controls what</h2>
           <p>
-            The reserve has no owner. There is no function to withdraw it, no pause, and no function to change the split. The address that
-            receives 60% of the fees is locked to this contract. That also means nobody can step in if something goes wrong.
+            The reserve has no owner. There is no function to withdraw it, no pause, and no function to change the split. Its 80% share of
+            the fees is locked to this contract. That also means nobody can step in if something goes wrong.
           </p>
           <p>
-            The team receives 15% of the fees. It can change where that part goes, and it can edit the name, logo and links of the token on
-            Clanker. It cannot create tokens.
+            The team receives 0.3% of each buy and 0.4% of each sell. It can change where that part goes, and it can edit the name, logo and
+            links of the token on Clanker. It cannot create tokens.
           </p>
           <p>
-            Clanker runs the pool, collects the fees and keeps 25% of them. If Clanker stopped paying, staking, unstaking and redeeming
-            would still work with the ETH already in the reserve.
+            Clanker runs the pool, collects the fees and keeps 0.5% of each trade. If Clanker stopped paying, staking, unstaking and
+            redeeming would still work with the ETH already in the reserve.
           </p>
           <h2 id="docs-numbers">Settings</h2>
           <table id="settings"></table>

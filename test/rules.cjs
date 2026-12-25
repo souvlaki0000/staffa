@@ -12,6 +12,6 @@ for (let run = 0; run < 400; run++) {
     worst = Math.min(worst, r.floor / before - 1); moves++;
   }
 }
-const parts = Rules.FLOOR + Rules.STAKERS + Rules.TEAM + Rules.CLANKER;
-if (worst < -1e-9 || Math.abs(parts - 1) > 1e-12) { console.error('FAILED', { worst, parts }); process.exit(1); }
-console.log(`rules: ${moves} moves, the floor never went down, fee parts add up to 100%`);
+const parts = Rules.FLOOR + Rules.STAKERS + Rules.TEAM + Rules.CLANKER, fee = (Rules.BUY + Rules.SELL) / 2;
+if (worst < -1e-9 || Math.abs(parts - fee) > 1e-12 || Math.abs(Rules.FEE - fee) > 1e-12) { console.error('FAILED', { worst, parts }); process.exit(1); }
+console.log(`rules: ${moves} moves, the floor never went down, fee parts add up`);

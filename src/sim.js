@@ -1,5 +1,5 @@
-/* The rules, as the docs state them. Amounts: ETH, and millions of STAFFA. */
-const Rules = { FEE: 0.02, FLOOR: 0.3, STAKERS: 0.3, TEAM: 0.15, CLANKER: 0.25, KEEP: 0.05, EPOCH: 28800 };
+/* The rules, as the docs state them. Amounts: ETH, and millions of STAFFA. Shares are for trading that is half buys, half sells. */
+const Rules = { BUY: 0.02, SELL: 0.025, FEE: 0.0225, FLOOR: 0.007, STAKERS: 0.007, TEAM: 0.0035, CLANKER: 0.005, KEEP: 0.05, EPOCH: 28800 };
 class Reserve {
   constructor(o = {}) {
     Object.assign(this, { eth: 20, circ: 800, price: 0.1 }, o);
@@ -14,7 +14,7 @@ class Reserve {
     this.price < this.exit && (this.price = this.exit);
   }
   trade(vol, move = 0) {
-    ((this.eth += vol * Rules.FEE * Rules.FLOOR), (this.price *= 1 + move), this.hold());
+    ((this.eth += vol * Rules.FLOOR), (this.price *= 1 + move), this.hold());
   }
   sell(drop) {
     ((this.price *= 1 - drop), this.hold());

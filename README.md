@@ -10,14 +10,14 @@ Site: https://staffa-base.netlify.app
 
 STAFFA is a normal Clanker v5 token on Base. The supply is fixed at one billion and all of it starts in the public pool. We add one contract next to it: [`StaffaReserve.sol`](contracts/StaffaReserve.sol).
 
-Every trade pays a 2% fee in ETH:
+Buys pay a 2% fee and sells pay 2.5%, in ETH:
 
-| Part of the trade | Goes to |
-| --- | --- |
-| 0.6% | Stakers, in ETH, every 8 hours |
-| 0.6% | The reserve, which backs every token |
-| 0.3% | The Staffa team |
-| 0.5% | Clanker |
+| Goes to | On a buy | On a sell |
+| --- | --- | --- |
+| Stakers, in ETH, every 8 hours | 0.6% | 0.8% |
+| The reserve, which backs every token | 0.6% | 0.8% |
+| The Staffa team | 0.3% | 0.4% |
+| Clanker | 0.5% | 0.5% |
 
 ```
 floor   = ETH in the reserve / tokens in circulation
@@ -32,7 +32,7 @@ OHM paid its stakers with new tokens. Staffa pays them with ETH that traders hav
 - It fetches its own fees from the Clanker escrow each time someone uses it.
 - If Clanker stops paying, staking, unstaking, claiming and redeeming still work with the ETH already inside.
 - A stake counts from the next epoch and is held until that epoch ends, so nobody can stake for one minute around a payment.
-- At launch, the address that receives 60% of the fees is this contract, and the only account allowed to change that address is the contract itself, which has no function to do it.
+- At launch, 80% of the fees left after Clanker go to this contract, and the only account allowed to change that address is the contract itself, which has no function to do it.
 
 **No outside firm has audited this contract.** We tested it ourselves, and you can run the same tests below.
 
