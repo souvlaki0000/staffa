@@ -6,19 +6,26 @@ Site: https://staffaohm.com
 
 X: https://x.com/StaffaOHM
 
-**Status: STAFFA is not launched yet.** There is no token address. When there is one, it will appear on the site and in `src/config.js`, and nowhere before.
+**Status: live on Base since 25 December 2026.**
+
+| | Address |
+| --- | --- |
+| STAFFA token | [`0xA27FCf47e2FBf82C342f10CE57De7dEE3C6bccCC`](https://basescan.org/token/0xA27FCf47e2FBf82C342f10CE57De7dEE3C6bccCC) |
+| Reserve | [`0x6a2d2c538c01415D5785Cf29A22314dDb59033C9`](https://basescan.org/address/0x6a2d2c538c01415D5785Cf29A22314dDb59033C9) |
+
+No other address is ours.
 
 ## How it works
 
 STAFFA is a normal Clanker v5 token on Base. The supply is fixed at one billion and all of it starts in the public pool. We add one contract next to it: [`StaffaReserve.sol`](contracts/StaffaReserve.sol).
 
-Buys pay a 2% fee and sells pay 2.5%, in ETH:
+Buys pay a 2% fee and sells pay 2.4%, in ETH:
 
 | Goes to | On a buy | On a sell |
 | --- | --- | --- |
-| Stakers, in ETH, every 8 hours | 0.375% | 0.5% |
-| The reserve, which backs every token | 0.375% | 0.5% |
-| The Staffa team | 0.75% | 1% |
+| Stakers, in ETH, every 8 hours | 0.375% | 0.475% |
+| The reserve, which backs every token | 0.375% | 0.475% |
+| The Staffa team | 0.75% | 0.95% |
 | Clanker | 0.5% | 0.5% |
 
 ```
@@ -34,7 +41,7 @@ OHM paid its stakers with new tokens. Staffa pays them with ETH that traders hav
 - It fetches its own fees from the Clanker escrow each time someone uses it.
 - If Clanker stops paying, staking, unstaking, claiming and redeeming still work with the ETH already inside.
 - A stake counts from the next epoch and is held until that epoch ends, so nobody can stake for one minute around a payment.
-- Half of the fees left after Clanker go to this contract. Right after launch, the team gives the right to change that address to the contract itself, which has no function to use it.
+- Half of the fees left after Clanker go to this contract. After launch, the team gave the right to change that address to the contract itself, which has no function to use it.
 
 **No outside firm has audited this contract.** We tested it ourselves, and you can run the same tests below.
 

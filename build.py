@@ -3,7 +3,7 @@
     python3 build.py                                                      -> dist/index.html
     python3 build.py dist/live.html '{"token": "0x…", "pool": "0x…", …}'  -> the same page with addresses, for tests
 """
-import base64, json, os, sys
+import base64, json, os, sys, re
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 read = lambda p: open(os.path.join(ROOT, p), encoding='utf8').read()
@@ -17,8 +17,8 @@ out = sys.argv[1] if len(sys.argv) > 1 else 'dist/index.html'
 config = read('src/config.js')
 if len(sys.argv) > 2:
     for name, value in json.loads(sys.argv[2]).items():
-        assert config.count(f"{name}: ''") == 1, name
-        config = config.replace(f"{name}: ''", f"{name}: '{value}'")
+        config, found = re.subn(rf"\b{name}: '[^']*'", f"{name}: '{value}'", config)
+        assert found == 1, name
 
 page = read('src/page.html')
 parts = {

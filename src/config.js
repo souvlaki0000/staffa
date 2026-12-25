@@ -1,8 +1,8 @@
 /* Fill token, pool and reserve once STAFFA is launched: the app then opens by itself. */
 const CONFIG = {
-  token: '',
-  pool: '',
-  reserve: '',
+  token: '0xA27FCf47e2FBf82C342f10CE57De7dEE3C6bccCC',
+  pool: '0x023527e5abe959be78b9c55e37bdc55208bdc5b8e98d1289f90c431547778a7d',
+  reserve: '0x6a2d2c538c01415D5785Cf29A22314dDb59033C9',
   symbol: 'STAFFA',
   chain: 8453,
   rpc: ['https://mainnet.base.org', 'https://base-rpc.publicnode.com'],

@@ -115,7 +115,7 @@
         ($('cut-o').textContent = n(cut * 100, 1) + '%'),
         ($('pay').textContent = e === 0 ? '0' : e >= 1 ? n(e, 2) : e >= 0.001 ? n(e, 4) : n(e, 5)),
         ($('pay-n').textContent = vol
-          ? `${n(vol, 0)} ETH × 0.4375% ÷ 3 epochs × ${n(cut * 100, 1)}%. If trading stops, so does this.`
+          ? `${n(vol, 0)} ETH × 0.425% ÷ 3 epochs × ${n(cut * 100, 1)}%. If trading stops, so does this.`
           : 'Nobody trades, nobody gets paid.'));
       for (const i of ['vol', 'cut']) {
         const r = $(i);
@@ -466,10 +466,10 @@
       .join('')),
     ($('settings').innerHTML = [
       ['Total supply', '1,000,000,000, fixed'],
-      ['Trading fee', '2% on buys, 2.5% on sells'],
-      ['Stakers', '0.375% of buys, 0.5% of sells'],
-      ['Reserve', '0.375% of buys, 0.5% of sells'],
-      ['Staffa team', '0.75% of buys, 1% of sells'],
+      ['Trading fee', '2% on buys, 2.4% on sells'],
+      ['Stakers', '0.375% of buys, 0.475% of sells'],
+      ['Reserve', '0.375% of buys, 0.475% of sells'],
+      ['Staffa team', '0.75% of buys, 0.95% of sells'],
       ['Clanker', '0.5% of each trade'],
       ['Epoch', '8 hours'],
       ['Kept when you redeem', '5% of the floor value'],
