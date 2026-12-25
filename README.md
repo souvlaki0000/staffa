@@ -2,7 +2,7 @@
 
 **OHM, set in stone.** A token on Base with an ETH reserve and a floor that only goes up.
 
-Site: https://staffa-base.netlify.app
+Site: https://staffaohm.com
 
 X: https://x.com/StaffaOHM
 
