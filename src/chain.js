@@ -140,16 +140,24 @@ const Chain = (() => {
       me
     );
   }
+  let fresh = 0;
   async function send(to, d, value = 0n) {
     if (parseInt(await wallet.request({ method: 'eth_chainId' }), 16) !== C.chain) throw new Error('Switch your wallet to Base first.');
     const tx = { from: me, to, data: d, value: hex(value) };
-    await rpc('eth_call', [tx, 'latest']);
+    for (;;)
+      try {
+        await rpc('eth_call', [tx, 'latest']);
+        break;
+      } catch (e) {
+        if (Date.now() - fresh > 12e3) throw e;
+        await new Promise((k) => setTimeout(k, 1500));
+      }
     const h = await wallet.request({ method: 'eth_sendTransaction', params: [tx] });
     for (let i = 0; i < 90; i++) {
       const r = await rpc('eth_getTransactionReceipt', [h]).catch(() => null);
       if (r) {
         if (r.status !== '0x1') throw new Error('The transaction failed on Base.');
-        return h;
+        return ((fresh = Date.now()), h);
       }
       await new Promise((k) => setTimeout(k, 1500));
     }
