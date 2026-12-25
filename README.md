@@ -4,6 +4,8 @@
 
 Site: https://staffa-base.netlify.app
 
+X: https://x.com/StaffaOHM
+
 **Status: STAFFA is not launched yet.** There is no token address. When there is one, it will appear on the site and in `src/config.js`, and nowhere before.
 
 ## How it works
