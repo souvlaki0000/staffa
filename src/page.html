@@ -1,0 +1,1389 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Staffa</title>
+    <meta
+      name="claude:search"
+      content="Staffa, a crypto website for a token on Base backed by an ETH reserve, with a floor that only goes up. It opens with a 3D scene of basalt columns rising from a blue sea, then a playable floor simulator, a fee calculator, an app to buy, stake, sell and redeem, and docs. OHM-style reserve, DeFi landing page and dapp."
+    />
+    <meta
+      name="description"
+      content="A token on Base with an ETH reserve. Trading fees fill it, stakers are paid in ETH every 8 hours, and the floor only goes up."
+    />
+    <meta property="og:title" content="Staffa: the floor only goes up" />
+    <meta property="og:description" content="An ETH reserve on Base, filled by trading fees. Stakers are paid in ETH every 8 hours." />
+    <meta property="og:image" content="https://staffa-base.netlify.app/og.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#0920f0" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%230920f0'/%3E%3Cg transform='translate(5 4) scale(.75)'%3E%3Cpath fill='%238fa2ff' d='M2 24l7-3 6 2v17H2zM15 12l7-3 7 3v28H15zM29 20l6-2 4 3v19H29z'/%3E%3Cpath fill='%23fff' d='M2 24l7-3 6 2-6 4zM15 12l7-3 7 3-7 4zM29 20l6-2 4 3-5 3z'/%3E%3C/g%3E%3C/svg%3E"
+    />
+    <style>
+      /*FONTS*/
+      :root {
+        color-scheme: dark;
+        --sea: #0920f0;
+        --deep: #0614a6;
+        --ink: #050b4d;
+        --stone: #fff;
+        --mist: #d3dbff;
+        --pale: #8fa2ff;
+        --lichen: #ffd23f;
+        --big: 'Sofia Sans Extra Condensed Variable', 'Arial Narrow', sans-serif;
+        --txt: 'Sofia Sans Variable', system-ui, sans-serif;
+        --g: max(5vw, 18px);
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      html {
+        background: var(--sea);
+        scroll-behavior: smooth;
+        scroll-padding-top: 84px;
+        -webkit-text-size-adjust: 100%;
+      }
+      body {
+        margin: 0;
+        background: var(--sea);
+        color: var(--stone);
+        font: 400 18px/1.5 var(--txt);
+        overflow-x: clip;
+        -webkit-font-smoothing: antialiased;
+      }
+      h1,
+      h2,
+      h3 {
+        font-family: var(--big);
+        font-weight: 800;
+        line-height: 0.92;
+        margin: 0;
+        letter-spacing: -0.005em;
+        text-wrap: balance;
+      }
+      h1 {
+        font-size: clamp(68px, 10.4vw, 168px);
+      }
+      h2 {
+        font-size: clamp(50px, 6.6vw, 104px);
+      }
+      h3 {
+        font-size: clamp(36px, 3.4vw, 50px);
+      }
+      p {
+        margin: 0;
+        max-width: 60ch;
+        text-wrap: pretty;
+      }
+      a {
+        color: inherit;
+      }
+      .soft {
+        color: var(--mist);
+      }
+      .wrap {
+        padding-inline: var(--g);
+        max-width: 1440px;
+        margin-inline: auto;
+      }
+      section {
+        padding-block: clamp(60px, 7vw, 104px);
+      }
+      .num {
+        font-family: var(--big);
+        font-weight: 800;
+        line-height: 0.9;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+      .btn {
+        font: 650 17px/1 var(--txt);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 52px;
+        padding: 0 24px;
+        border-radius: 4px;
+        border: 2px solid #fff;
+        background: #fff;
+        color: #0614a6;
+        text-decoration: none;
+        cursor: pointer;
+        transition:
+          transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1),
+          background 0.18s,
+          color 0.18s;
+      }
+      .btn:active {
+        transform: translateY(2px);
+      }
+      .btn.line {
+        background: transparent;
+        color: #fff;
+      }
+      .btn:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+      @media (hover: hover) {
+        .btn:hover {
+          transform: translateY(-3px);
+        }
+        .btn:active {
+          transform: none;
+        }
+        .btn:disabled:hover {
+          transform: none;
+        }
+      }
+      :focus-visible {
+        outline: 3px solid var(--lichen);
+        outline-offset: 3px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *:before,
+        *:after {
+          animation: none !important;
+          transition: none !important;
+        }
+        html {
+          scroll-behavior: auto;
+        }
+      }
+    </style>
+    <script>
+      {
+        let seen = false;
+        try {
+          seen = sessionStorage.getItem('staffa-intro');
+        } catch (e) {}
+        if (!seen && !location.hash && !matchMedia('(prefers-reduced-motion:reduce)').matches)
+          document.documentElement.classList.add('intro', 'gate');
+      }
+    </script>
+  </head>
+  <body>
+    <style>
+      header {
+        position: fixed;
+        inset: 0 0 auto;
+        z-index: 20;
+        transition:
+          opacity 0.9s,
+          background 0.25s;
+      }
+      header.on {
+        background: var(--sea);
+      }
+      header .wrap {
+        display: flex;
+        align-items: center;
+        gap: clamp(16px, 2.4vw, 34px);
+        height: 76px;
+      }
+      .logo {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        font: 800 34px/1 var(--big);
+        text-decoration: none;
+        margin-right: auto;
+      }
+      .logo svg {
+        width: 32px;
+        height: 32px;
+        flex: none;
+      }
+      nav {
+        display: flex;
+        gap: clamp(16px, 2.4vw, 34px);
+      }
+      nav a {
+        text-decoration: none;
+        font-weight: 550;
+        font-size: 17px;
+        padding: 12px 0;
+        border-bottom: 2px solid transparent;
+      }
+      nav a:hover,
+      nav a[aria-current] {
+        border-color: #fff;
+      }
+      header .btn {
+        min-height: 44px;
+        padding: 0 18px;
+      }
+      @media (max-width: 720px) {
+        header .wrap {
+          height: 66px;
+          gap: 16px;
+        }
+        nav a.opt {
+          display: none;
+        }
+      }
+    </style>
+    <header id="top">
+      <div class="wrap">
+        <a class="logo" href="#home" aria-label="Staffa, home"
+          ><svg viewBox="0 0 41 41" aria-hidden="true">
+            <path fill="#8fa2ff" d="M2 24l7-3 6 2v17H2zM15 12l7-3 7 3v28H15zM29 20l6-2 4 3v19H29z" />
+            <path fill="#4d63ff" d="M9 27l6-4v17H9zM22 16l7-4v28h-7zM34 24l5-3v19h-5z" />
+            <path fill="#fff" d="M2 24l7-3 6 2-6 4zM15 12l7-3 7 3-7 4zM29 20l6-2 4 3-5 3z" /></svg
+          >Staffa</a
+        >
+        <nav aria-label="Main"><a class="opt" href="#floor">The floor</a><a class="opt" href="#fees">Fees</a><a href="#docs">Docs</a></nav>
+        <a class="btn" href="#app">Open app</a>
+      </div>
+    </header>
+    <main id="v-home">
+      <style>
+        .hero {
+          position: relative;
+          height: 100svh;
+          min-height: 640px;
+          padding: 0;
+          overflow: hidden;
+        }
+        #sea {
+          position: absolute;
+          inset: 0;
+          width: 100%;
+          height: 100%;
+          display: block;
+        }
+        .hero .wrap {
+          position: relative;
+          padding-top: clamp(104px, 15vh, 170px);
+          pointer-events: none;
+          transition:
+            opacity 1.1s 0.1s,
+            transform 1.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .hero .wrap > * {
+          pointer-events: auto;
+        }
+        .hero h1 {
+          max-width: 5.4em;
+        }
+        .hero p {
+          max-width: 25em;
+          margin-top: 22px;
+          font-size: clamp(18px, 1.5vw, 21px);
+        }
+        .cta {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 12px;
+          margin-top: 28px;
+        }
+        .replay {
+          position: absolute;
+          right: var(--g);
+          bottom: 20px;
+          font: 550 15px/1 var(--txt);
+          color: #fff;
+          background: none;
+          border: 0;
+          padding: 14px 0;
+          cursor: pointer;
+          text-decoration: underline;
+          text-underline-offset: 4px;
+          transition: opacity 0.8s;
+        }
+        @media (max-width: 720px) {
+          .hero .wrap {
+            padding-top: 92px;
+          }
+          .hero h1 {
+            font-size: clamp(66px, 21vw, 104px);
+          }
+          .hero p {
+            margin-top: 16px;
+          }
+          .cta {
+            margin-top: 20px;
+          }
+          .cta .btn {
+            flex: 1;
+          }
+        }
+        .gate-ui {
+          display: none;
+        }
+        html.intro,
+        html.intro body {
+          overflow: hidden;
+        }
+        html.intro header,
+        html.intro .replay {
+          opacity: 0;
+          pointer-events: none;
+        }
+        html.intro .hero .wrap {
+          opacity: 0;
+          transform: translateY(26px);
+        }
+        html.intro .hero .wrap > * {
+          pointer-events: none;
+        }
+        html.intro .hero {
+          position: fixed;
+          inset: 0;
+          height: 100%;
+          z-index: 10;
+        }
+        html.intro .gate-ui {
+          display: block;
+          position: fixed;
+          inset: 0;
+          z-index: 30;
+        }
+        .gate-ui .mid {
+          position: absolute;
+          inset: 0;
+          display: grid;
+          place-content: center;
+          justify-items: center;
+          text-align: center;
+          gap: 26px;
+          padding: 24px;
+          transition: opacity 0.5s;
+        }
+        .gate-ui .mid svg {
+          width: 92px;
+          height: 92px;
+        }
+        .gate-ui .mid p {
+          font-size: 20px;
+          max-width: 24em;
+        }
+        .gate-ui .enter {
+          min-width: 190px;
+          min-height: 60px;
+          font-size: 20px;
+        }
+        .gate-ui .skip {
+          position: absolute;
+          right: var(--g);
+          bottom: max(20px, env(safe-area-inset-bottom));
+          background: none;
+          border: 0;
+          color: #fff;
+          font: 550 16px/1 var(--txt);
+          padding: 16px 0;
+          cursor: pointer;
+          text-decoration: underline;
+          text-underline-offset: 4px;
+        }
+        .gate-ui .say {
+          position: absolute;
+          inset: auto 24px 17%;
+          text-align: center;
+          font: 700 clamp(30px, 3.6vw, 54px) / 1 var(--big);
+          max-width: none;
+          opacity: 0;
+          transition: opacity 0.7s;
+        }
+        .gate-ui .say.on {
+          opacity: 1;
+        }
+        html:not(.gate) .gate-ui .mid {
+          opacity: 0;
+          pointer-events: none;
+        }
+      </style>
+      <section class="hero" id="home">
+        <canvas id="sea" aria-label="Basalt columns rising out of a blue sea" role="img"></canvas>
+        <div class="wrap">
+          <h1>The floor only goes up.</h1>
+          <p>
+            Every STAFFA trade sends ETH to a reserve on Base. Stake to get your share every 8 hours, or burn your tokens and leave with
+            their part of the reserve.
+          </p>
+          <div class="cta"><a class="btn" href="#app">Open app</a><a class="btn line" href="#floor">Try to lower it</a></div>
+        </div>
+        <button class="replay" id="replay">Replay intro</button>
+      </section>
+      <div class="gate-ui">
+        <div class="mid">
+          <svg viewBox="0 0 41 41" aria-hidden="true">
+            <path fill="#8fa2ff" d="M2 24l7-3 6 2v17H2zM15 12l7-3 7 3v28H15zM29 20l6-2 4 3v19H29z" />
+            <path fill="#4d63ff" d="M9 27l6-4v17H9zM22 16l7-4v28h-7zM34 24l5-3v19h-5z" />
+            <path fill="#fff" d="M2 24l7-3 6 2-6 4zM15 12l7-3 7 3-7 4zM29 20l6-2 4 3-5 3z" />
+          </svg>
+          <p>An ETH reserve on Base, built one column at a time.</p>
+          <button class="btn enter" id="enter">Enter</button>
+        </div>
+        <p class="say" id="say" aria-live="polite"></p>
+        <button class="skip" id="skip">Skip intro</button>
+      </div>
+      <style>
+        .lab {
+          display: grid;
+          grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+          gap: clamp(28px, 5vw, 80px);
+          align-items: end;
+        }
+        .lab > div:first-child {
+          align-self: start;
+        }
+        .lab h2 + p {
+          margin-top: 22px;
+        }
+        .pit {
+          position: relative;
+          height: clamp(330px, 44vw, 560px);
+        }
+        .pit canvas {
+          position: absolute;
+          inset: 0;
+          width: 100%;
+          height: 100%;
+        }
+        .moves {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 10px;
+          margin-top: 30px;
+        }
+        .moves .btn {
+          min-height: 48px;
+          padding: 0 17px;
+          font-size: 16px;
+        }
+        .said {
+          min-height: 3em;
+          margin-top: 20px;
+          font-weight: 550;
+        }
+        .trio {
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          border-top: 2px solid #fff;
+          margin-top: 14px;
+        }
+        .trio div {
+          padding: 16px 14px 0 0;
+        }
+        .trio .num {
+          font-size: clamp(38px, 4.6vw, 72px);
+          display: block;
+        }
+        .trio span:last-child {
+          font-size: 15px;
+          color: var(--mist);
+        }
+        .trio .p .num {
+          color: var(--lichen);
+        }
+        .fine {
+          font-size: 15px;
+          color: var(--mist);
+          margin-top: 18px;
+        }
+        @media (max-width: 900px) {
+          .lab {
+            grid-template-columns: minmax(0, 1fr);
+          }
+          .moves {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+          }
+          .moves .btn {
+            padding: 0 8px;
+          }
+        }
+      </style>
+      <section id="floor">
+        <div class="wrap lab">
+          <div>
+            <h2>Go ahead, try to lower it.</h2>
+            <p class="soft">
+              The floor is the ETH in the reserve divided by the tokens in circulation. Each button is something a trader can really do. The
+              price will jump around. The floor can hold or rise.
+            </p>
+            <div class="moves" id="moves"></div>
+            <p class="said" id="said" aria-live="polite">Start with a dump. It is what sinks most tokens.</p>
+          </div>
+          <div>
+            <div class="pit">
+              <canvas
+                id="pit"
+                role="img"
+                aria-label="One basalt column per move. Column height is the floor, the yellow line is the market price."
+              ></canvas>
+            </div>
+            <div class="trio">
+              <div><span class="num" id="f-floor"></span><span>Floor</span></div>
+              <div class="p"><span class="num" id="f-price"></span><span>Market price</span></div>
+              <div><span class="num" id="f-eth"></span><span>ETH in the reserve</span></div>
+            </div>
+            <p class="fine">Simplified rules and example numbers, in ETH per million STAFFA. The app reads the real reserve.</p>
+          </div>
+        </div>
+      </section>
+      <style>
+        .flow {
+          display: grid;
+          grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+          gap: clamp(36px, 6vw, 96px);
+          margin-top: clamp(36px, 5vw, 72px);
+          align-items: stretch;
+        }
+        .split {
+          display: grid;
+          gap: 0;
+        }
+        .split .bar {
+          background: var(--deep);
+          padding: 22px 24px;
+          display: flex;
+          justify-content: space-between;
+          align-items: baseline;
+          gap: 18px;
+        }
+        .split .bar .num {
+          font-size: clamp(46px, 5.4vw, 84px);
+        }
+        .split .fee {
+          width: 62%;
+          background: #3a50ff;
+        }
+        .halves {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 4px;
+          margin-top: 4px;
+        }
+        .halves > div:nth-child(n + 3) {
+          background: #dfe5ff;
+        }
+        .halves > div:nth-child(4) {
+          background: #b7c3ff;
+        }
+        .halves > div {
+          padding: 20px 20px 24px;
+          background: #fff;
+          color: var(--ink);
+          min-height: 138px;
+          display: flex;
+          flex-direction: column;
+          justify-content: space-between;
+          gap: 14px;
+        }
+        .halves > div + div {
+          background: var(--pale);
+        }
+        .halves .num {
+          font-size: clamp(44px, 3.9vw, 60px);
+        }
+        .halves span + span {
+          font-size: 16px;
+          line-height: 1.35;
+        }
+        .calc {
+          display: flex;
+          flex-direction: column;
+          gap: 26px;
+          justify-content: space-between;
+        }
+        .calc label {
+          display: flex;
+          justify-content: space-between;
+          gap: 12px;
+          font-weight: 550;
+        }
+        .calc label b {
+          font-weight: 700;
+          white-space: nowrap;
+        }
+        input[type='range'] {
+          -webkit-appearance: none;
+          appearance: none;
+          width: 100%;
+          height: 44px;
+          background: transparent;
+          margin: 4px 0 0;
+          cursor: pointer;
+        }
+        input[type='range']::-webkit-slider-runnable-track {
+          height: 4px;
+          background:
+            linear-gradient(#fff, #fff) 0 / var(--v, 50%) 100% no-repeat,
+            #5165ff;
+        }
+        input[type='range']::-moz-range-track {
+          height: 4px;
+          background: #5165ff;
+        }
+        input[type='range']::-moz-range-progress {
+          height: 4px;
+          background: #fff;
+        }
+        input[type='range']::-webkit-slider-thumb {
+          -webkit-appearance: none;
+          width: 24px;
+          height: 30px;
+          margin-top: -13px;
+          background: #fff;
+          clip-path: polygon(50% 0, 100% 22%, 100% 78%, 50% 100%, 0 78%, 0 22%);
+        }
+        input[type='range']::-moz-range-thumb {
+          width: 24px;
+          height: 30px;
+          border: 0;
+          border-radius: 0;
+          background: #fff;
+          clip-path: polygon(50% 0, 100% 22%, 100% 78%, 50% 100%, 0 78%, 0 22%);
+        }
+        .pay .num {
+          font-size: clamp(76px, 10vw, 156px);
+          display: block;
+        }
+        @media (max-width: 900px) {
+          .flow {
+            grid-template-columns: minmax(0, 1fr);
+          }
+          .split .fee {
+            width: 100%;
+          }
+          .halves > div {
+            padding: 16px;
+          }
+        }
+      </style>
+      <section id="fees">
+        <div class="wrap">
+          <h2 style="max-width: 9em">Where 100 ETH of trading goes.</h2>
+          <div class="flow">
+            <div class="split">
+              <div class="bar"><span>Traded</span><span class="num">100 ETH</span></div>
+              <div class="bar fee"><span>2% fee</span><span class="num">2 ETH</span></div>
+              <div class="halves" id="halves"></div>
+              <p class="fine">Same fee on buys and sells. For 20 seconds after launch, an anti-bot fee starts at 99% and falls to 2%.</p>
+            </div>
+            <div class="calc">
+              <div>
+                <label for="vol"><span>Trading per day</span><b id="vol-o"></b></label
+                ><input type="range" id="vol" min="0" max="100" value="55" />
+              </div>
+              <div>
+                <label for="cut"><span>Your part of the stake</span><b id="cut-o"></b></label
+                ><input type="range" id="cut" min="1" max="200" value="10" />
+              </div>
+              <div class="pay">
+                <span class="num" id="pay"></span><span>ETH for you, every 8 hours</span>
+                <p class="fine" id="pay-n"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <style>
+        .uses {
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 3px;
+          align-items: end;
+          margin-top: clamp(30px, 4vw, 56px);
+        }
+        .use {
+          --c: #e9edff;
+          --l: #f6f8ff;
+          --r: #cdd6ff;
+          position: relative;
+          isolation: isolate;
+          padding: 92px 28px 30px;
+          color: var(--ink);
+          display: flex;
+          flex-direction: column;
+        }
+        .use:before {
+          content: '';
+          position: absolute;
+          z-index: -1;
+          inset: 0;
+          background: linear-gradient(90deg, var(--l) 27%, var(--c) 27% 69%, var(--r) 69%);
+          clip-path: polygon(0 38px, 27% 72px, 69% 70px, 100% 34px, 100% 100%, 0 100%);
+        }
+        .use:after {
+          content: '';
+          position: absolute;
+          z-index: -1;
+          inset: 0 0 auto;
+          height: 73px;
+          background: #fff;
+          clip-path: polygon(0 52%, 22% 6%, 75% 0, 100% 47%, 69% 96%, 27% 99%);
+        }
+        .use:nth-child(1) {
+          min-height: 430px;
+          --l: #e4e9ff;
+          --c: #d3dbff;
+          --r: #b5c1ff;
+        }
+        .use:nth-child(2) {
+          min-height: 510px;
+          --l: #cbd4ff;
+          --c: #b7c3ff;
+          --r: #98a8ff;
+        }
+        .use:nth-child(3) {
+          min-height: 590px;
+          --l: #aebbff;
+          --c: #98a8ff;
+          --r: #7d90ff;
+        }
+        .use .num {
+          font-size: clamp(84px, 9vw, 140px);
+        }
+        .use h3 {
+          margin-top: auto;
+          padding-top: 26px;
+        }
+        .use p {
+          margin-top: 12px;
+        }
+        .use small {
+          font-size: 16px;
+          font-weight: 550;
+          margin-top: 2px;
+        }
+        @media (max-width: 900px) {
+          .uses {
+            grid-template-columns: minmax(0, 1fr);
+            gap: 10px;
+          }
+          .use:nth-child(n) {
+            min-height: 0;
+            padding-inline: 22px;
+          }
+          .use h3 {
+            margin-top: 0;
+          }
+        }
+      </style>
+      <section id="use">
+        <div class="wrap">
+          <h2>Three things to do here.</h2>
+          <div class="uses">
+            <article class="use">
+              <span class="num">2%</span><small>fee, and 60% of it goes to the reserve</small>
+              <h3>Trade</h3>
+              <p>
+                Buy with ETH or sell for ETH straight from the app. Before you sign, it shows what you get and what the reserve would pay
+                for it.
+              </p>
+            </article>
+            <article class="use">
+              <span class="num">8h</span><small>between two payments</small>
+              <h3>Stake</h3>
+              <p>Stake for one full epoch and your part of the fees comes in ETH. No token is printed to pay you.</p>
+            </article>
+            <article class="use">
+              <span class="num">95%</span><small>of the floor, in ETH</small>
+              <h3>Redeem</h3>
+              <p>
+                Burn your tokens and take ETH out, any day, with no queue. The other 5% stays and lifts the floor for everyone still in.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+      <style>
+        .vs {
+          width: 100%;
+          border-collapse: collapse;
+          margin-top: clamp(30px, 4vw, 60px);
+        }
+        .vs th,
+        .vs td {
+          text-align: left;
+          vertical-align: top;
+          padding: 20px 24px 20px 0;
+          border-top: 2px solid #5165ff;
+          width: 40%;
+        }
+        .vs th:first-child,
+        .vs td:first-child {
+          width: 20%;
+        }
+        .vs thead th {
+          font: 800 clamp(30px, 3vw, 44px) / 1 var(--big);
+          border: 0;
+          padding-top: 0;
+        }
+        .vs tbody th {
+          font-weight: 600;
+        }
+        .vs td:nth-child(2) {
+          color: var(--mist);
+        }
+        .vs td:nth-child(3) {
+          font-weight: 600;
+        }
+        @media (max-width: 720px) {
+          .vs thead {
+            display: none;
+          }
+          .vs tr {
+            display: block;
+            border-top: 2px solid #5165ff;
+            padding: 18px 0;
+          }
+          .vs th:nth-child(n),
+          .vs td:nth-child(n) {
+            display: block;
+            width: auto;
+            border: 0;
+            padding: 0;
+          }
+          .vs tbody th {
+            font: 800 34px/1 var(--big);
+          }
+          .vs td {
+            margin-top: 12px;
+          }
+          .vs td:before {
+            content: attr(data-l);
+            display: block;
+            font-size: 15px;
+            font-weight: 500;
+            color: var(--pale);
+          }
+        }
+        .lim {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: clamp(30px, 4vw, 60px) clamp(28px, 6vw, 96px);
+          margin-top: clamp(34px, 4vw, 60px);
+        }
+        .lim p {
+          margin-top: 12px;
+          color: var(--mist);
+        }
+        @media (max-width: 720px) {
+          .lim {
+            grid-template-columns: minmax(0, 1fr);
+          }
+        }
+      </style>
+      <section id="ohm">
+        <div class="wrap">
+          <h2 style="max-width: 9.5em">The OHM idea, without the part that broke.</h2>
+          <table class="vs">
+            <thead>
+              <tr>
+                <th></th>
+                <th>A typical OHM fork</th>
+                <th>Staffa</th>
+              </tr>
+            </thead>
+            <tbody id="vs"></tbody>
+          </table>
+        </div>
+      </section>
+      <section id="limits">
+        <div class="wrap">
+          <h2>What the floor does not do.</h2>
+          <div class="lim">
+            <div>
+              <h3>It is not the price</h3>
+              <p>
+                The market can fall a long way and still be above the floor. If you buy at ten times the floor, nine tenths of what you pay
+                has nothing under it.
+              </p>
+            </div>
+            <div>
+              <h3>It counts in ETH</h3>
+              <p>The floor rises in ETH. If ETH loses value in dollars, the floor loses value in dollars too.</p>
+            </div>
+            <div>
+              <h3>It needs trading</h3>
+              <p>Rewards are a slice of real fees. On a day with no volume, stakers receive nothing and the floor stays where it is.</p>
+            </div>
+            <div>
+              <h3>It relies on code</h3>
+              <p>
+                One contract holds the reserve. We wrote it, nobody can change it, and no outside firm has audited it.
+                <a href="https://github.com/souvlaki0000/staffa" target="_blank" rel="noopener">Read the code</a>.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+    <main id="v-app" hidden>
+      <style>
+        #v-app .wrap {
+          padding-top: 112px;
+          padding-bottom: 90px;
+        }
+        #v-app h1 {
+          font-size: clamp(54px, 6vw, 92px);
+        }
+        .top {
+          display: flex;
+          flex-wrap: wrap;
+          justify-content: space-between;
+          align-items: end;
+          gap: 18px 40px;
+        }
+        .top p {
+          font-size: 16px;
+          max-width: 34em;
+        }
+        .four {
+          display: grid;
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+          gap: 4px;
+          margin-top: 30px;
+        }
+        .four > div {
+          background: var(--deep);
+          padding: 20px 22px;
+        }
+        .four .num {
+          font-size: clamp(42px, 4.8vw, 76px);
+          display: block;
+        }
+        .four span + span {
+          font-size: 15px;
+          color: var(--mist);
+        }
+        .four > div:first-child {
+          background: #fff;
+          color: var(--ink);
+        }
+        .four > div:first-child span + span {
+          color: #2b3799;
+        }
+        .desk {
+          display: grid;
+          grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+          gap: 4px;
+          margin-top: 4px;
+        }
+        .card {
+          background: #fff;
+          color: var(--ink);
+          padding: clamp(20px, 2.6vw, 36px);
+        }
+        .card.b {
+          background: var(--deep);
+          color: #fff;
+        }
+        .tabs {
+          display: flex;
+          gap: clamp(14px, 2vw, 24px);
+          border-bottom: 2px solid #cdd5ff;
+          margin-bottom: 26px;
+        }
+        .tabs button {
+          font: 800 34px/1 var(--big);
+          background: none;
+          border: 0;
+          border-bottom: 5px solid transparent;
+          margin-bottom: -2px;
+          color: #5a66b8;
+          padding: 8px 0 12px;
+          cursor: pointer;
+        }
+        .tabs button[aria-selected='true'] {
+          color: var(--ink);
+          border-color: var(--sea);
+        }
+        .card label {
+          font-weight: 600;
+          display: flex;
+          justify-content: space-between;
+          gap: 12px;
+        }
+        .card label button {
+          font: 600 16px/1 var(--txt);
+          color: var(--sea);
+          background: none;
+          border: 0;
+          padding: 6px 0;
+          cursor: pointer;
+          text-decoration: underline;
+          text-underline-offset: 3px;
+        }
+        .amt {
+          display: flex;
+          align-items: baseline;
+          gap: 12px;
+          border-bottom: 3px solid var(--sea);
+        }
+        .amt input {
+          flex: 1;
+          width: 100%;
+          font: 800 clamp(54px, 6vw, 84px) / 1.1 var(--big);
+          border: 0;
+          background: none;
+          color: var(--ink);
+          padding: 0;
+          outline-offset: 6px;
+        }
+        .amt span {
+          font-weight: 650;
+        }
+        dl {
+          margin: 20px 0 26px;
+          display: grid;
+          gap: 10px;
+        }
+        dl div {
+          display: flex;
+          justify-content: space-between;
+          gap: 16px;
+        }
+        dt {
+          opacity: 0.8;
+        }
+        dd {
+          margin: 0;
+          font-weight: 650;
+          text-align: right;
+          font-variant-numeric: tabular-nums;
+        }
+        .card .btn {
+          width: 100%;
+          border-color: var(--sea);
+          background: var(--sea);
+          color: #fff;
+        }
+        .card.b .btn {
+          background: #fff;
+          border-color: #fff;
+          color: var(--deep);
+        }
+        .card.b h2 {
+          font-size: 44px;
+        }
+        .pair {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 10px;
+        }
+        .log {
+          list-style: none;
+          margin: 4px 0 0;
+          padding: 18px clamp(20px, 2.6vw, 36px);
+          background: var(--deep);
+          display: grid;
+          gap: 10px;
+          font-size: 16px;
+        }
+        .log li {
+          display: flex;
+          justify-content: space-between;
+          gap: 20px;
+        }
+        .log li span:last-child {
+          text-align: right;
+          color: var(--mist);
+        }
+        .pick {
+          display: grid;
+          gap: 10px;
+          margin-top: 18px;
+        }
+        .log a {
+          color: #fff;
+        }
+        .msg {
+          min-height: 1.6em;
+          margin-top: 14px;
+          font-weight: 600;
+          font-size: 16px;
+        }
+        @media (max-width: 900px) {
+          .desk {
+            grid-template-columns: minmax(0, 1fr);
+          }
+          .four {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+          }
+          .four > div {
+            padding: 16px;
+          }
+          .four .num {
+            font-size: 36px;
+          }
+        }
+      </style>
+      <div class="wrap">
+        <div class="top">
+          <h1>The reserve</h1>
+          <p class="soft" id="a-note">STAFFA is not launched yet. The token address will appear here first, and nowhere before.</p>
+        </div>
+        <div class="four">
+          <div><span class="num" id="a-floor"></span><span>Floor, ETH per million</span></div>
+          <div><span class="num" id="a-price"></span><span>Market price</span></div>
+          <div><span class="num" id="a-eth"></span><span>ETH in the reserve</span></div>
+          <div><span class="num" id="a-clock"></span><span>Until the next epoch</span></div>
+        </div>
+        <div class="desk">
+          <div class="card">
+            <div class="tabs" role="tablist" id="tabs"></div>
+            <form id="form">
+              <label for="amount"><span id="lab"></span><button type="button" id="max"></button></label>
+              <div class="amt"><input id="amount" inputmode="decimal" autocomplete="off" value="0.05" /><span id="unit"></span></div>
+              <dl id="quote"></dl>
+              <button class="btn" id="go"></button>
+              <div class="pick" id="pick" hidden></div>
+              <p class="msg" id="msg" aria-live="polite"></p>
+            </form>
+          </div>
+          <div class="card b">
+            <h2>Your wallet</h2>
+            <p id="w-none" class="soft" style="margin-top: 14px">
+              Connect a wallet to see your tokens, your stake and the ETH waiting for you.
+            </p>
+            <dl id="wallet"></dl>
+            <div id="acts" hidden>
+              <div class="pair"><button class="btn" id="claim">Claim ETH</button><button class="btn" id="unstake">Unstake all</button></div>
+              <p class="fine" id="a-epoch" style="margin-top: 14px"></p>
+            </div>
+          </div>
+        </div>
+        <ul class="log" id="log"></ul>
+      </div>
+    </main>
+    <main id="v-docs" hidden>
+      <style>
+        #v-docs .wrap {
+          display: grid;
+          grid-template-columns: 220px minmax(0, 1fr);
+          gap: clamp(28px, 6vw, 100px);
+          padding-top: 120px;
+          padding-bottom: 90px;
+        }
+        #v-docs h1 {
+          font-size: clamp(54px, 7vw, 108px);
+        }
+        .toc {
+          position: sticky;
+          top: 104px;
+          align-self: start;
+          display: grid;
+          gap: 4px;
+        }
+        .toc a {
+          text-decoration: none;
+          padding: 7px 0;
+          color: var(--mist);
+          font-weight: 550;
+        }
+        .toc a:hover {
+          color: #fff;
+          text-decoration: underline;
+          text-underline-offset: 4px;
+        }
+        .doc {
+          max-width: 44em;
+        }
+        .doc h2 {
+          font-size: clamp(40px, 4vw, 60px);
+          padding-top: 64px;
+        }
+        .doc p {
+          margin-top: 16px;
+          max-width: none;
+        }
+        .doc > p {
+          color: #eef1ff;
+        }
+        .doc pre {
+          background: var(--ink);
+          padding: 20px 22px;
+          margin: 20px 0 0;
+          overflow-x: auto;
+          font:
+            500 15px/1.7 ui-monospace,
+            SFMono-Regular,
+            Menlo,
+            monospace;
+        }
+        .doc table {
+          width: 100%;
+          border-collapse: collapse;
+          margin-top: 20px;
+        }
+        .doc td,
+        .doc th {
+          text-align: left;
+          padding: 13px 14px 13px 0;
+          border-top: 2px solid #5165ff;
+          vertical-align: top;
+        }
+        .doc td:last-child {
+          font-weight: 650;
+        }
+        .doc ul {
+          margin: 16px 0 0;
+          padding-left: 20px;
+          display: grid;
+          gap: 9px;
+        }
+        @media (max-width: 900px) {
+          #v-docs .wrap {
+            grid-template-columns: minmax(0, 1fr);
+            padding-top: 100px;
+          }
+          .toc {
+            position: static;
+            display: flex;
+            overflow-x: auto;
+            gap: 22px;
+            margin-inline: calc(var(--g) * -1);
+            padding-inline: var(--g);
+          }
+          .toc a {
+            flex: none;
+            padding: 12px 0;
+          }
+        }
+      </style>
+      <div class="wrap">
+        <div class="toc" id="toc"></div>
+        <article class="doc">
+          <h1>How Staffa works</h1>
+          <h2 id="docs-overview">Overview</h2>
+          <p>
+            STAFFA is a token on Base, launched on <a href="https://www.clanker.world" target="_blank" rel="noopener">Clanker</a>. The
+            supply is fixed at one billion and all of it starts in the public pool. Each trade pays a 2% fee in ETH, and 60% of that fee
+            goes to the reserve contract.
+          </p>
+          <p>
+            The reserve splits what it receives in two. Half is shared between stakers every 8 hours. Half stays and backs every token in
+            circulation. Any holder can burn tokens to take their part out. All the code is
+            <a href="https://github.com/souvlaki0000/staffa" target="_blank" rel="noopener">public</a>.
+          </p>
+          <p id="d-status">STAFFA is not launched yet. Its address will be published on this site first.</p>
+          <h2 id="docs-floor">The floor</h2>
+          <pre>floor = ETH in the reserve / tokens in circulation</pre>
+          <p>
+            Tokens in circulation are all tokens except the burned ones and any sent to the contract without being staked, which can never
+            leave. The tokens still in the pool count too. ETH waiting to be paid to stakers is kept apart and is not counted in the
+            reserve.
+          </p>
+          <p>The floor starts at zero and trading builds it. Three things can touch it, and none of them can lower it:</p>
+          <ul>
+            <li>A trade adds part of its fee to the reserve. The floor rises.</li>
+            <li>A redemption takes out 95% of the floor value of the burned tokens. The floor rises.</li>
+            <li>A sale on the market moves the price only. Its fee still goes in.</li>
+          </ul>
+          <h2 id="docs-stake">Staking and epochs</h2>
+          <p>
+            An epoch lasts 8 hours. The fees that reach the reserve during an epoch are shared at its end between everyone who was staked
+            for all of it, in proportion to their stake. Payment is in ETH and waits for you until you claim it.
+          </p>
+          <pre>your ETH = stakers' half × your stake / total stake</pre>
+          <p>
+            A new stake counts from the next epoch and is held until that epoch ends, so nobody can stake one minute before a payment and
+            leave with it. After that you can unstake at any time. Adding to your stake starts the hold again.
+          </p>
+          <p>If nobody was staked for the whole epoch, its fees go to the reserve.</p>
+          <p>We do not show a yearly yield. It would depend on future trading, which nobody knows.</p>
+          <h2 id="docs-redeem">Redeeming</h2>
+          <pre>ETH out = tokens burned × floor × 95%</pre>
+          <p>
+            Redeeming is open to every holder, all the time, with no queue and no pause. It only makes sense when the market pays less than
+            95% of the floor. When that happens, anyone can buy on the market and redeem, which pushes the price back up.
+          </p>
+          <h2 id="docs-control">Who controls what</h2>
+          <p>
+            The reserve has no owner. There is no function to withdraw it, no pause, and no function to change the split. The address that
+            receives 60% of the fees is locked to this contract. That also means nobody can step in if something goes wrong.
+          </p>
+          <p>
+            The team receives 15% of the fees. It can change where that part goes, and it can edit the name, logo and links of the token on
+            Clanker. It cannot create tokens.
+          </p>
+          <p>
+            Clanker runs the pool, collects the fees and keeps 25% of them. If Clanker stopped paying, staking, unstaking and redeeming
+            would still work with the ETH already in the reserve.
+          </p>
+          <h2 id="docs-numbers">Settings</h2>
+          <table id="settings"></table>
+          <h2 id="docs-risks">Risks</h2>
+          <ul>
+            <li>At launch the floor is close to zero. Almost all of the price you pay has nothing under it.</li>
+            <li>The market price can fall as low as the floor allows.</li>
+            <li>The floor is in ETH, so its dollar value follows ETH.</li>
+            <li>No trading means no rewards.</li>
+            <li>
+              The reserve contract has been tested by its authors and has not been audited by an outside firm. A bug could put the reserve
+              and staked tokens at risk. Only put in what you can afford to lose.
+            </li>
+          </ul>
+        </article>
+      </div>
+    </main>
+    <style>
+      footer {
+        padding: 0 0 26px;
+        overflow: hidden;
+      }
+      footer canvas {
+        display: block;
+        width: 100%;
+        height: clamp(120px, 17vw, 240px);
+      }
+      footer .wrap {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px 34px;
+        align-items: baseline;
+        padding-top: 28px;
+      }
+      footer p {
+        margin-right: auto;
+        font-size: 16px;
+        color: var(--mist);
+        max-width: 34em;
+      }
+      footer a {
+        text-decoration: none;
+        font-weight: 550;
+        padding: 10px 0;
+      }
+      footer a:hover {
+        text-decoration: underline;
+        text-underline-offset: 4px;
+      }
+    </style>
+    <footer id="foot">
+      <canvas id="shore" aria-hidden="true"></canvas>
+      <div class="wrap">
+        <p>Staffa is a Scottish island made of basalt columns, packed so tightly that they carry each other.</p>
+        <a href="#app">App</a><a href="#docs">Docs</a
+        ><a href="https://github.com/souvlaki0000/staffa" target="_blank" rel="noopener">GitHub</a><a href="#home">Back to top</a>
+      </div>
+    </footer>
+    <script>
+      /*CONFIG*/
+    </script>
+    <script>
+      /*SCENE*/
+    </script>
+    <script>
+      /*SIM*/
+    </script>
+    <script>
+      /*CHAIN*/
+    </script>
+    <script>
+      /*MAIN*/
+    </script>
+  </body>
+</html>

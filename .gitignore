@@ -1,0 +1,7 @@
+node_modules/
+dist/live.html
+dist/app-*.png
+test/build.json
+__pycache__/
+.DS_Store
+.env*

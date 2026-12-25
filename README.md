@@ -1,0 +1,98 @@
+# Staffa
+
+A token on Base with an ETH reserve and a floor that only goes up.
+
+Site: https://staffa-base.netlify.app
+
+**Status: STAFFA is not launched yet.** There is no token address. When there is one, it will appear on the site and in `src/config.js`, and nowhere before.
+
+## How it works
+
+STAFFA is a normal Clanker v5 token on Base. The supply is fixed at one billion and all of it starts in the public pool. We add one contract next to it: [`StaffaReserve.sol`](contracts/StaffaReserve.sol).
+
+Every trade pays a 2% fee in ETH:
+
+| Part of the trade | Goes to |
+| --- | --- |
+| 0.6% | Stakers, in ETH, every 8 hours |
+| 0.6% | The reserve, which backs every token |
+| 0.3% | The Staffa team |
+| 0.5% | Clanker |
+
+```
+floor   = ETH in the reserve / tokens in circulation
+redeem  = tokens burned × floor × 95%
+```
+
+OHM paid its stakers with new tokens. Staffa pays them with ETH that traders have already spent. No trading means no rewards.
+
+## What the reserve contract can and cannot do
+
+- It has no owner, no pause, no setting to change and no function to withdraw the reserve.
+- It fetches its own fees from the Clanker escrow each time someone uses it.
+- If Clanker stops paying, staking, unstaking, claiming and redeeming still work with the ETH already inside.
+- A stake counts from the next epoch and is held until that epoch ends, so nobody can stake for one minute around a payment.
+- At launch, the address that receives 60% of the fees is this contract, and the only account allowed to change that address is the contract itself, which has no function to do it.
+
+**No outside firm has audited this contract.** We tested it ourselves, and you can run the same tests below.
+
+## What is in this repository
+
+| Path | What it is |
+| --- | --- |
+| `contracts/StaffaReserve.sol` | The reserve |
+| `contracts/Mocks.sol` | Fake token, WETH, Clanker escrow and attackers, for the tests |
+| `src/chain.js` | Every read and every transaction the app can make |
+| `src/config.js` | Addresses and public RPC endpoints |
+| `src/main.js`, `src/page.html` | App, simulator, docs |
+| `src/scene.js` | The basalt columns, in plain WebGL2 |
+| `src/sim.js` | The rules used by the simulator on the home page |
+| `build.py` | Puts everything into one HTML file |
+
+There is no server, no database, no analytics and no key. The app talks to Base from your browser.
+
+## What the app can ask your wallet to sign
+
+| Action | Calls |
+| --- | --- |
+| Buy | One swap in the Uniswap v4 pool, paid in ETH |
+| Sell | Approve the exact amount, allow Uniswap for one hour, then one swap |
+| Stake | Approve the exact amount, then `stake` |
+| Redeem | Approve the exact amount, then `redeem`, which burns the tokens |
+| Claim, unstake | `claim`, `unstake` |
+
+Each transaction is simulated before your wallet opens. Swaps allow 2% of price movement.
+
+## Build
+
+```sh
+npm install
+npm run build          # writes dist/index.html
+```
+
+It needs Node and Python 3.
+
+## Test
+
+```sh
+npm test               # floor rules, then every hand-written call compared with viem
+npm run test:contract  # the contract on a local chain, about ten minutes
+npm run test:app       # the real page in Chromium, with a fake wallet and a fake RPC
+```
+
+The contract test covers fee splits, epochs, re-entry, forced ETH, a broken or hostile escrow, and 1,350 random moves. After each move it checks that the floor did not go down and that everyone can still be paid.
+
+The last one needs `pip install playwright` and `playwright install chromium`.
+
+## Risks
+
+- At launch the floor is close to zero. Almost all of the price you pay has nothing under it.
+- The market price can fall as low as the floor allows.
+- The floor is in ETH. Its dollar value follows ETH.
+- The contract has no owner, so nobody can step in if there is a bug. A bug could put the reserve and staked tokens at risk.
+
+Only put in what you can afford to lose. Nothing here is financial advice.
+
+## License
+
+MIT

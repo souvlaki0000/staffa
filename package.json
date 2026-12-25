@@ -1,0 +1,22 @@
+{
+  "name": "staffa",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Staffa: a token on Base with an ETH reserve and a floor that only goes up.",
+  "license": "MIT",
+  "scripts": {
+    "build": "python3 build.py",
+    "test": "node test/rules.cjs && node test/calls.mjs",
+    "test:contract": "node test/compile.cjs && node test/reserve.mjs",
+    "test:app": "python3 test/app.py"
+  },
+  "dependencies": {
+    "@fontsource-variable/sofia-sans": "^5.3.1",
+    "@fontsource-variable/sofia-sans-extra-condensed": "^5.3.1"
+  },
+  "devDependencies": {
+    "ganache": "7.9.2",
+    "solc": "0.8.28",
+    "viem": "^2.0.0"
+  }
+}
