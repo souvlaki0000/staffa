@@ -115,7 +115,7 @@
         ($('cut-o').textContent = n(cut * 100, 1) + '%'),
         ($('pay').textContent = e === 0 ? '0' : e >= 1 ? n(e, 2) : e >= 0.001 ? n(e, 4) : n(e, 5)),
         ($('pay-n').textContent = vol
-          ? `${n(vol, 0)} ETH × 0.7% ÷ 3 epochs × ${n(cut * 100, 1)}%. If trading stops, so does this.`
+          ? `${n(vol, 0)} ETH × 0.4375% ÷ 3 epochs × ${n(cut * 100, 1)}%. If trading stops, so does this.`
           : 'Nobody trades, nobody gets paid.'));
       for (const i of ['vol', 'cut']) {
         const r = $(i);
@@ -443,13 +443,17 @@
       [Rules.TEAM, 'To the Staffa team'],
       [Rules.CLANKER, 'To Clanker, the launchpad'],
     ]
-      .map(([v, t]) => `<div><span class="num">${n(v * 100, 2)}</span><span>${t}</span></div>`)
+      .map(([v, t]) => `<div><span class="num">${+(v * 100).toFixed(4)}</span><span>${t}</span></div>`)
       .join('')),
     ($('vol').oninput = $('cut').oninput = pay2),
     pay2(),
     ($('vs').innerHTML = [
       ['Rewards', 'Paid in the same token, printed or taken from a stock that runs out', 'Paid in ETH that traders have already spent'],
-      ['Trading fees', 'Often go to the wallet of the team', 'At least 60% go to a contract that nobody can empty or redirect'],
+      [
+        'Trading fees',
+        'Often go to the wallet of the team',
+        'Half of what Clanker leaves goes to a contract that nobody can empty or redirect',
+      ],
       [
         'Below backing',
         'The price can sink under the treasury value and holders are stuck',
@@ -463,9 +467,9 @@
     ($('settings').innerHTML = [
       ['Total supply', '1,000,000,000, fixed'],
       ['Trading fee', '2% on buys, 2.5% on sells'],
-      ['Stakers', '0.6% of buys, 0.8% of sells'],
-      ['Reserve', '0.6% of buys, 0.8% of sells'],
-      ['Staffa team', '0.3% of buys, 0.4% of sells'],
+      ['Stakers', '0.375% of buys, 0.5% of sells'],
+      ['Reserve', '0.375% of buys, 0.5% of sells'],
+      ['Staffa team', '0.75% of buys, 1% of sells'],
       ['Clanker', '0.5% of each trade'],
       ['Epoch', '8 hours'],
       ['Kept when you redeem', '5% of the floor value'],

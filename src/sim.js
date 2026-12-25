@@ -1,5 +1,15 @@
 /* The rules, as the docs state them. Amounts: ETH, and millions of STAFFA. Shares are for trading that is half buys, half sells. */
-const Rules = { BUY: 0.02, SELL: 0.025, FEE: 0.0225, FLOOR: 0.007, STAKERS: 0.007, TEAM: 0.0035, CLANKER: 0.005, KEEP: 0.05, EPOCH: 28800 };
+const Rules = {
+  BUY: 0.02,
+  SELL: 0.025,
+  FEE: 0.0225,
+  FLOOR: 0.004375,
+  STAKERS: 0.004375,
+  TEAM: 0.00875,
+  CLANKER: 0.005,
+  KEEP: 0.05,
+  EPOCH: 28800,
+};
 class Reserve {
   constructor(o = {}) {
     Object.assign(this, { eth: 20, circ: 800, price: 0.1 }, o);

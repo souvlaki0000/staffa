@@ -1,6 +1,6 @@
 # Staffa
 
-A token on Base with an ETH reserve and a floor that only goes up.
+**OHM, set in stone.** A token on Base with an ETH reserve and a floor that only goes up.
 
 Site: https://staffa-base.netlify.app
 
@@ -14,9 +14,9 @@ Buys pay a 2% fee and sells pay 2.5%, in ETH:
 
 | Goes to | On a buy | On a sell |
 | --- | --- | --- |
-| Stakers, in ETH, every 8 hours | 0.6% | 0.8% |
-| The reserve, which backs every token | 0.6% | 0.8% |
-| The Staffa team | 0.3% | 0.4% |
+| Stakers, in ETH, every 8 hours | 0.375% | 0.5% |
+| The reserve, which backs every token | 0.375% | 0.5% |
+| The Staffa team | 0.75% | 1% |
 | Clanker | 0.5% | 0.5% |
 
 ```
@@ -32,7 +32,7 @@ OHM paid its stakers with new tokens. Staffa pays them with ETH that traders hav
 - It fetches its own fees from the Clanker escrow each time someone uses it.
 - If Clanker stops paying, staking, unstaking, claiming and redeeming still work with the ETH already inside.
 - A stake counts from the next epoch and is held until that epoch ends, so nobody can stake for one minute around a payment.
-- At launch, 80% of the fees left after Clanker go to this contract, and the only account allowed to change that address is the contract itself, which has no function to do it.
+- Half of the fees left after Clanker go to this contract. Right after launch, the team gives the right to change that address to the contract itself, which has no function to use it.
 
 **No outside firm has audited this contract.** We tested it ourselves, and you can run the same tests below.
 
