@@ -6,6 +6,10 @@ Site: https://staffaohm.com
 
 X: https://x.com/StaffaOHM
 
+Chart: https://dexscreener.com/base/0x023527e5abe959be78b9c55e37bdc55208bdc5b8e98d1289f90c431547778a7d
+
+What changed and when: [CHANGELOG.md](CHANGELOG.md)
+
 **Status: live on Base since 25 December 2026.**
 
 | | Address |
