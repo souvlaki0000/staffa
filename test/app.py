@@ -22,7 +22,7 @@ def answer(method, params):
     if call == '0xaa9d21cb':  # quote
         amount, buy = int(data[10 + 64 * 7:10 + 64 * 8], 16), int(data[10 + 64 * 6:10 + 64 * 7], 16)
         return word(int(amount / 2.6e-9) if buy else int(amount * 2.5e-9), 0)
-    return {'0xc815641c': word(root_price, 0, 0, 0), '0x70a08231': word(state['tokens']), '0xdd62ed3e': word(0), '0x927da105': word(0, 0, 0), '0x28079e4a': word(E18 // 100)}.get(call, '0x')
+    return {'0xc815641c': word(root_price, 0, 0, 0), '0x70a08231': word(50 * M if data.lower().endswith('dead') else state['tokens']), '0xdd62ed3e': word(0), '0x927da105': word(0, 0, 0), '0x28079e4a': word(E18 // 100)}.get(call, '0x')
 
 def rpc(route):
     body = json.loads(route.request.post_data)
@@ -67,6 +67,6 @@ with sync_playwright() as p:
         assert page.evaluate('document.documentElement.scrollWidth - innerWidth') <= 0, 'the page is wider than the screen'
         assert page.evaluate("[...document.querySelectorAll('.four .num')].every(e => e.scrollWidth <= e.clientWidth + 1)"), 'a number is cut'
         assert not errors, errors
-        page.screenshot(path=os.path.join(ROOT, f'dist/app-{width}.png'))
+        page.evaluate('scrollTo(0,0)'); page.screenshot(path=os.path.join(ROOT, f'dist/app-{width}.png'))
     browser.close()
 print('app: all good')
