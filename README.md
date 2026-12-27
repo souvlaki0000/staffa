@@ -10,6 +10,8 @@ Chart: https://dexscreener.com/base/0x023527e5abe959be78b9c55e37bdc55208bdc5b8e9
 
 What changed and when: [CHANGELOG.md](CHANGELOG.md)
 
+Common questions: [FAQ.md](FAQ.md) · How staking works: [STAKING.md](STAKING.md)
+
 **Status: live on Base since 25 December 2026.**
 
 | | Address |

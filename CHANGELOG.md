@@ -4,6 +4,9 @@ Everything here can be checked on-chain. Times are UTC.
 
 ## 2026-12-27
 
+- Collect button in the app. It shows the fees waiting at Clanker and lets anyone bring them into the reserve with one transaction. Until now this happened only when someone staked, claimed or redeemed.
+- Brand kit: logo and banner in [brand/](brand/).
+- Added a FAQ: [FAQ.md](FAQ.md). It answers the question we get most, how Staffa differs from other OHM forks, and what the floor does not do.
 - More wallets on phones. When no wallet is found, the app now offers to open in MetaMask, Base App, Rainbow, Trust Wallet, Phantom or OKX Wallet. Live on staffaohm.com.
 - Added a staking guide: [STAKING.md](STAKING.md). It follows the contract step by step: when a stake starts counting, when it gets paid, when it can leave.
 
