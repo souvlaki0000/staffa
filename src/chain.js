@@ -5,6 +5,8 @@ const Chain = (() => {
       stake: '0xa694fc3a',
       unstake: '0x2e17de78',
       claim: '0x4e71d92d',
+      collect: '0xe5225381',
+      owed: '0x28079e4a',
       redeem: '0x7cbc2373',
       approve: '0x095ea7b3',
       allowance: '0xdd62ed3e',
@@ -168,9 +170,9 @@ const Chain = (() => {
       (say('First, approve the exact amount in your wallet.'), await send(T, data('approve', who, amount)));
   }
   async function read() {
-    const l = [ask(R, data('look', me || w(1))), ask(C.view, data('slot0', C.pool))];
+    const l = [ask(R, data('look', me || w(1))), ask(C.view, data('slot0', C.pool)), ask(C.escrow, data('owed', R, ZERO))];
     me && l.push(ask(T, data('balanceOf', me)), ['eth_getBalance', [me, 'latest']]);
-    const [k, s, t, e] = await many(l),
+    const [k, s, o, t, e] = await many(l),
       v = words(k),
       root = Number(words(s)[0]) / 2 ** 96;
     return {
@@ -184,6 +186,7 @@ const Chain = (() => {
       since: v[7],
       claim: v[8],
       epoch: v[9],
+      waiting: words(o)[0] || 0n,
       price: root ? 1e6 / (root * root) : 0,
       sta: BigInt(t || 0),
       eth: BigInt(e || 0),
@@ -224,6 +227,7 @@ const Chain = (() => {
       },
       unstake: (a) => send(R, data('unstake', a)),
       claim: () => send(R, data('claim')),
+      collect: () => send(R, data('collect')),
       _: { swap, asks },
     };
   return api;

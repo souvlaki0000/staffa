@@ -202,6 +202,8 @@
         raw && (($('claim').disabled = busy || !raw.claim), ($('unstake').disabled = busy || !raw.mine || held())),
         ($('w-none').hidden = !off()),
         ($('a-epoch').textContent = raw ? `${E(f(raw.pot))} so far in this epoch for stakers.` : ''),
+        ($('a-wait').textContent = raw ? (raw.waiting ? `${E(f(raw.waiting))} in fees are waiting at Clanker. Anyone can bring them into the reserve.` : 'No fees are waiting at Clanker right now.') : ''),
+        raw && ($('collect').disabled = busy || !raw.waiting),
         ($('log').hidden = !log.length),
         ($('log').innerHTML = log
           .slice(0, 5)
@@ -600,6 +602,7 @@
         }
     }),
     ($('claim').onclick = () => act(() => Chain.claim(), ['Claimed', E(f(raw.claim))])),
+    ($('collect').onclick = () => act(() => Chain.collect(), ['Collected', `${E(f(raw.waiting))} into the reserve`])),
     ($('unstake').onclick = () => act(() => Chain.unstake(raw.mine), [`Unstaked ${M(f(raw.mine, 24))}`, 'Back in your wallet'])),
     live)
   ) {
