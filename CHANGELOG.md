@@ -2,6 +2,10 @@
 
 Everything here can be checked on-chain. Times are UTC.
 
+## 2026-12-27
+
+- Added a staking guide: [STAKING.md](STAKING.md). It follows the contract step by step: when a stake starts counting, when it gets paid, when it can leave.
+
 ## 2026-12-26
 
 - DexScreener profile is live: logo, banner, site, docs and X.
