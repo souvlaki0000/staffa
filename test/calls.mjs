@@ -7,7 +7,7 @@ const box = vm.createContext({ BigInt, Date, Map, Math, Number, String, Object, 
 vm.runInContext(read('../src/config.js') + `CONFIG.token = '${TOKEN}';` + read('../src/chain.js') + ';globalThis.C = CONFIG; globalThis.X = Chain._;', box);
 const { C, X } = box, key = [ZERO, TOKEN, 0, C.spacing, C.hook];
 
-const SIG = { look: 'look(address)', stake: 'stake(uint256)', unstake: 'unstake(uint256)', claim: 'claim()', redeem: 'redeem(uint256,uint256)', approve: 'approve(address,uint256)', allowance: 'allowance(address,address)', balanceOf: 'balanceOf(address)', quote: 'quoteExactInputSingle(((address,address,uint24,int24,address),bool,uint128,bytes))', execute: 'execute(bytes,bytes[],uint256)', slot0: 'getSlot0(bytes32)', permit: 'approve(address,address,uint160,uint48)', permitted: 'allowance(address,address,address)' };
+const SIG = { look: 'look(address)', stake: 'stake(uint256)', unstake: 'unstake(uint256)', claim: 'claim()', collect: 'collect()', owed: 'owed(address,address)', redeem: 'redeem(uint256,uint256)', approve: 'approve(address,uint256)', allowance: 'allowance(address,address)', balanceOf: 'balanceOf(address)', quote: 'quoteExactInputSingle(((address,address,uint24,int24,address),bool,uint128,bytes))', execute: 'execute(bytes,bytes[],uint256)', slot0: 'getSlot0(bytes32)', permit: 'approve(address,address,uint160,uint48)', permitted: 'allowance(address,address,address)' };
 const SEL = Object.fromEntries([...read('../src/chain.js').match(/SEL = \{(.*?)\}/s)[1].matchAll(/(\w+): '(0x[0-9a-f]{8})'/g)].map(m => [m[1], m[2]]));
 let n = 0; const same = (a, b, what) => { if (a !== b) { console.error('MISMATCH', what, '\n', a, '\n', b); process.exit(1); } n++; };
 for (const k in SEL) same(SEL[k], toFunctionSelector('function ' + SIG[k]), k);

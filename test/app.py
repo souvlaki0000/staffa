@@ -22,7 +22,7 @@ def answer(method, params):
     if call == '0xaa9d21cb':  # quote
         amount, buy = int(data[10 + 64 * 7:10 + 64 * 8], 16), int(data[10 + 64 * 6:10 + 64 * 7], 16)
         return word(int(amount / 2.6e-9) if buy else int(amount * 2.5e-9), 0)
-    return {'0xc815641c': word(root_price, 0, 0, 0), '0x70a08231': word(state['tokens']), '0xdd62ed3e': word(0), '0x927da105': word(0, 0, 0)}.get(call, '0x')
+    return {'0xc815641c': word(root_price, 0, 0, 0), '0x70a08231': word(state['tokens']), '0xdd62ed3e': word(0), '0x927da105': word(0, 0, 0), '0x28079e4a': word(E18 // 100)}.get(call, '0x')
 
 def rpc(route):
     body = json.loads(route.request.post_data)
@@ -62,7 +62,7 @@ with sync_playwright() as p:
         tab('sell'); check('approve twice, sell', sent(4000), ['0x095ea7b3', '0x87517c45', '0x3593564c'])
         tab('redeem'); check('approve, redeem', sent(), ['0x095ea7b3', '0x7cbc2373'])
         state.update(staked=4 * M, since=epoch - 3, claim=5 * 10 ** 14); page.click('[data-t=buy]'); page.evaluate('Chain.onchange()'); page.wait_for_timeout(700)
-        for button, call in (('claim', '0x4e71d92d'), ('unstake', '0x2e17de78')):
+        for button, call in (('claim', '0x4e71d92d'), ('unstake', '0x2e17de78'), ('collect', '0xe5225381')):
             page.click('#' + button); check(button, sent(1500), [call])
         assert page.evaluate('document.documentElement.scrollWidth - innerWidth') <= 0, 'the page is wider than the screen'
         assert page.evaluate("[...document.querySelectorAll('.four .num')].every(e => e.scrollWidth <= e.clientWidth + 1)"), 'a number is cut'
