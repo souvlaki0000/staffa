@@ -170,6 +170,11 @@
         (($('a-floor').textContent = raw ? big(floor()) : '–'),
         ($('a-price').textContent = raw ? big(raw.price) : '–'),
         ($('a-eth').textContent = raw ? big(f(raw.reserve)) : '–'),
+        ($('s-staked').textContent = raw ? M(f(raw.active + raw.pending, 24)) : '–'),
+        ($('s-staked-l').textContent = raw && raw.circ ? `Staked, ${n((Number(raw.active + raw.pending) / Number(raw.circ)) * 100, 1)}% of circulation` : 'Staked'),
+        ($('s-burned').textContent = raw ? M(f(raw.burned, 24)) : '–'),
+        ($('s-pot').textContent = raw ? big(f(raw.pot)) : '–'),
+        ($('s-ratio').textContent = raw && floor() ? n(raw.price / floor(), 0) + '×' : '–'),
         !live)
       ) {
         (($('amount').disabled = $('go').disabled = !0),

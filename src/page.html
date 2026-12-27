@@ -968,6 +968,19 @@
         .four > div:first-child span + span {
           color: #2b3799;
         }
+        .four.stats {
+          margin-top: 4px;
+        }
+        .four.stats .num {
+          font-size: clamp(26px, 3vw, 44px);
+        }
+        .four.stats > div:first-child {
+          background: var(--deep);
+          color: inherit;
+        }
+        .four.stats > div:first-child span + span {
+          color: var(--mist);
+        }
         .desk {
           display: grid;
           grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
@@ -1133,6 +1146,12 @@
           <div><span class="num" id="a-price"></span><span>Market price</span></div>
           <div><span class="num" id="a-eth"></span><span>ETH in the reserve</span></div>
           <div><span class="num" id="a-clock"></span><span>Until the next epoch</span></div>
+        </div>
+        <div class="four stats" id="stats">
+          <div><span class="num" id="s-staked"></span><span id="s-staked-l">Staked</span></div>
+          <div><span class="num" id="s-burned"></span><span>Burned for good</span></div>
+          <div><span class="num" id="s-pot"></span><span>ETH for stakers this epoch</span></div>
+          <div><span class="num" id="s-ratio"></span><span>Market price over floor</span></div>
         </div>
         <div class="desk">
           <div class="card">

@@ -21,6 +21,7 @@ const Chain = (() => {
     T = C.token,
     R = C.reserve,
     ZERO = '0x' + '0'.repeat(40),
+    DEAD = '0x' + '0'.repeat(36) + 'dEaD',
     hex = (n) => '0x' + n.toString(16),
     w = (v) => (typeof v == 'string' ? v.toLowerCase().replace('0x', '') : BigInt(v).toString(16)).padStart(64, '0'),
     data = (f, ...a) => SEL[f] + a.map(w).join(''),
@@ -170,9 +171,9 @@ const Chain = (() => {
       (say('First, approve the exact amount in your wallet.'), await send(T, data('approve', who, amount)));
   }
   async function read() {
-    const l = [ask(R, data('look', me || w(1))), ask(C.view, data('slot0', C.pool)), ask(C.escrow, data('owed', R, ZERO))];
+    const l = [ask(R, data('look', me || w(1))), ask(C.view, data('slot0', C.pool)), ask(C.escrow, data('owed', R, ZERO)), ask(T, data('balanceOf', DEAD))];
     me && l.push(ask(T, data('balanceOf', me)), ['eth_getBalance', [me, 'latest']]);
-    const [k, s, o, t, e] = await many(l),
+    const [k, s, o, b, t, e] = await many(l),
       v = words(k),
       root = Number(words(s)[0]) / 2 ** 96;
     return {
@@ -187,6 +188,7 @@ const Chain = (() => {
       claim: v[8],
       epoch: v[9],
       waiting: words(o)[0] || 0n,
+      burned: words(b)[0] || 0n,
       price: root ? 1e6 / (root * root) : 0,
       sta: BigInt(t || 0),
       eth: BigInt(e || 0),
