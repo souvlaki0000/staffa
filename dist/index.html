@@ -1157,6 +1157,8 @@
             <div id="acts" hidden>
               <div class="pair"><button class="btn" id="claim">Claim ETH</button><button class="btn" id="unstake">Unstake all</button></div>
               <p class="fine" id="a-epoch" style="margin-top: 14px"></p>
+              <p class="fine" id="a-wait" style="margin-top: 10px"></p>
+              <button class="btn" id="collect" style="margin-top: 10px">Collect fees</button>
             </div>
           </div>
         </div>
@@ -1394,6 +1396,7 @@ const CONFIG = {
   router: '0x6fF5693b99212Da76ad316178A184AB56D299b43',
   quoter: '0x0d5e0F971ED27FBfF6c2837bf31316121532048D',
   view: '0xA3c0c9b65baD0b08107Aa264b0f3dB444b867A71',
+  escrow: '0x5dd237d1f716C65426CCd2FAe82B95109825FA61',
   permit2: '0x000000000022D473030F116dDEE9F6B43aC78BA3',
 };
 
@@ -1878,6 +1881,8 @@ const Chain = (() => {
       stake: '0xa694fc3a',
       unstake: '0x2e17de78',
       claim: '0x4e71d92d',
+      collect: '0xe5225381',
+      owed: '0x28079e4a',
       redeem: '0x7cbc2373',
       approve: '0x095ea7b3',
       allowance: '0xdd62ed3e',
@@ -2041,9 +2046,9 @@ const Chain = (() => {
       (say('First, approve the exact amount in your wallet.'), await send(T, data('approve', who, amount)));
   }
   async function read() {
-    const l = [ask(R, data('look', me || w(1))), ask(C.view, data('slot0', C.pool))];
+    const l = [ask(R, data('look', me || w(1))), ask(C.view, data('slot0', C.pool)), ask(C.escrow, data('owed', R, ZERO))];
     me && l.push(ask(T, data('balanceOf', me)), ['eth_getBalance', [me, 'latest']]);
-    const [k, s, t, e] = await many(l),
+    const [k, s, o, t, e] = await many(l),
       v = words(k),
       root = Number(words(s)[0]) / 2 ** 96;
     return {
@@ -2057,6 +2062,7 @@ const Chain = (() => {
       since: v[7],
       claim: v[8],
       epoch: v[9],
+      waiting: words(o)[0] || 0n,
       price: root ? 1e6 / (root * root) : 0,
       sta: BigInt(t || 0),
       eth: BigInt(e || 0),
@@ -2097,6 +2103,7 @@ const Chain = (() => {
       },
       unstake: (a) => send(R, data('unstake', a)),
       claim: () => send(R, data('claim')),
+      collect: () => send(R, data('collect')),
       _: { swap, asks },
     };
   return api;
@@ -2308,6 +2315,8 @@ const Chain = (() => {
         raw && (($('claim').disabled = busy || !raw.claim), ($('unstake').disabled = busy || !raw.mine || held())),
         ($('w-none').hidden = !off()),
         ($('a-epoch').textContent = raw ? `${E(f(raw.pot))} so far in this epoch for stakers.` : ''),
+        ($('a-wait').textContent = raw ? (raw.waiting ? `${E(f(raw.waiting))} in fees are waiting at Clanker. Anyone can bring them into the reserve.` : 'No fees are waiting at Clanker right now.') : ''),
+        raw && ($('collect').disabled = busy || !raw.waiting),
         ($('log').hidden = !log.length),
         ($('log').innerHTML = log
           .slice(0, 5)
@@ -2706,6 +2715,7 @@ const Chain = (() => {
         }
     }),
     ($('claim').onclick = () => act(() => Chain.claim(), ['Claimed', E(f(raw.claim))])),
+    ($('collect').onclick = () => act(() => Chain.collect(), ['Collected', `${E(f(raw.waiting))} into the reserve`])),
     ($('unstake').onclick = () => act(() => Chain.unstake(raw.mine), [`Unstaked ${M(f(raw.mine, 24))}`, 'Back in your wallet'])),
     live)
   ) {
