@@ -4,6 +4,7 @@ Everything here can be checked on-chain. Times are UTC.
 
 ## 2026-12-27
 
+- More wallets on phones. When no wallet is found, the app now offers to open in MetaMask, Base App, Rainbow, Trust Wallet, Phantom or OKX Wallet. Live on staffaohm.com.
 - Added a staking guide: [STAKING.md](STAKING.md). It follows the contract step by step: when a stake starts counting, when it gets paid, when it can leave.
 
 ## 2026-12-26
