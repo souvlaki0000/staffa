@@ -970,6 +970,19 @@
         .four > div:first-child span + span {
           color: #2b3799;
         }
+        .four.stats {
+          margin-top: 4px;
+        }
+        .four.stats .num {
+          font-size: clamp(26px, 3vw, 44px);
+        }
+        .four.stats > div:first-child {
+          background: var(--deep);
+          color: inherit;
+        }
+        .four.stats > div:first-child span + span {
+          color: var(--mist);
+        }
         .desk {
           display: grid;
           grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
@@ -1135,6 +1148,12 @@
           <div><span class="num" id="a-price"></span><span>Market price</span></div>
           <div><span class="num" id="a-eth"></span><span>ETH in the reserve</span></div>
           <div><span class="num" id="a-clock"></span><span>Until the next epoch</span></div>
+        </div>
+        <div class="four stats" id="stats">
+          <div><span class="num" id="s-staked"></span><span id="s-staked-l">Staked</span></div>
+          <div><span class="num" id="s-burned"></span><span>Burned for good</span></div>
+          <div><span class="num" id="s-pot"></span><span>ETH for stakers this epoch</span></div>
+          <div><span class="num" id="s-ratio"></span><span>Market price over floor</span></div>
         </div>
         <div class="desk">
           <div class="card">
@@ -1897,6 +1916,7 @@ const Chain = (() => {
     T = C.token,
     R = C.reserve,
     ZERO = '0x' + '0'.repeat(40),
+    DEAD = '0x' + '0'.repeat(36) + 'dEaD',
     hex = (n) => '0x' + n.toString(16),
     w = (v) => (typeof v == 'string' ? v.toLowerCase().replace('0x', '') : BigInt(v).toString(16)).padStart(64, '0'),
     data = (f, ...a) => SEL[f] + a.map(w).join(''),
@@ -2046,9 +2066,9 @@ const Chain = (() => {
       (say('First, approve the exact amount in your wallet.'), await send(T, data('approve', who, amount)));
   }
   async function read() {
-    const l = [ask(R, data('look', me || w(1))), ask(C.view, data('slot0', C.pool)), ask(C.escrow, data('owed', R, ZERO))];
+    const l = [ask(R, data('look', me || w(1))), ask(C.view, data('slot0', C.pool)), ask(C.escrow, data('owed', R, ZERO)), ask(T, data('balanceOf', DEAD))];
     me && l.push(ask(T, data('balanceOf', me)), ['eth_getBalance', [me, 'latest']]);
-    const [k, s, o, t, e] = await many(l),
+    const [k, s, o, b, t, e] = await many(l),
       v = words(k),
       root = Number(words(s)[0]) / 2 ** 96;
     return {
@@ -2063,6 +2083,7 @@ const Chain = (() => {
       claim: v[8],
       epoch: v[9],
       waiting: words(o)[0] || 0n,
+      burned: words(b)[0] || 0n,
       price: root ? 1e6 / (root * root) : 0,
       sta: BigInt(t || 0),
       eth: BigInt(e || 0),
@@ -2283,6 +2304,11 @@ const Chain = (() => {
         (($('a-floor').textContent = raw ? big(floor()) : '–'),
         ($('a-price').textContent = raw ? big(raw.price) : '–'),
         ($('a-eth').textContent = raw ? big(f(raw.reserve)) : '–'),
+        ($('s-staked').textContent = raw ? M(f(raw.active + raw.pending, 24)) : '–'),
+        ($('s-staked-l').textContent = raw && raw.circ ? `Staked, ${n((Number(raw.active + raw.pending) / Number(raw.circ)) * 100, 1)}% of circulation` : 'Staked'),
+        ($('s-burned').textContent = raw ? M(f(raw.burned, 24)) : '–'),
+        ($('s-pot').textContent = raw ? big(f(raw.pot)) : '–'),
+        ($('s-ratio').textContent = raw && floor() ? n(raw.price / floor(), 0) + '×' : '–'),
         !live)
       ) {
         (($('amount').disabled = $('go').disabled = !0),
