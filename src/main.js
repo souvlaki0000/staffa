@@ -230,13 +230,23 @@
     },
     pick2 = function () {
       const l = Chain.wallets(),
-        here = location.host + location.pathname;
+        here = location.host + location.pathname,
+        url = encodeURIComponent(location.origin + location.pathname);
       if (l.length === 1) return join(l[0].provider);
       (($('pick').hidden = !1),
         ($('pick').innerHTML = l.length
           ? '<p>Choose your wallet.</p>' +
             l.map((w, i) => `<button type="button" class="btn" data-w="${i}">${esc(w.name)}</button>`).join('')
-          : `<p>No wallet found in this browser. On a phone, open this page inside your wallet.</p><a class="btn" href="https://metamask.app.link/dapp/${here}">Open in MetaMask</a><a class="btn" href="https://go.cb-w.com/dapp?cb_url=${encodeURIComponent(location.href)}">Open in Base App</a>`),
+          : `<p>No wallet found in this browser. On a phone, open this page inside your wallet.</p>${[
+              ['MetaMask', 'https://metamask.app.link/dapp/' + here],
+              ['Base App', 'https://go.cb-w.com/dapp?cb_url=' + url],
+              ['Rainbow', 'https://rnbwapp.com/dapp?url=' + url],
+              ['Trust Wallet', 'https://link.trustwallet.com/open_url?coin_id=8453&url=' + url],
+              ['Phantom', 'https://phantom.app/ul/browse/' + url + '?ref=' + url],
+              ['OKX Wallet', 'https://www.okx.com/download?deeplink=' + encodeURIComponent('okx://wallet/dapp/url?dappUrl=' + url)],
+            ]
+              .map(([n, h]) => `<a class="btn" href="${h}">Open in ${n}</a>`)
+              .join('')}`),
         ($('pick').onclick = (e) => {
           const b = e.target.closest('[data-w]');
           b && join(l[b.dataset.w].provider);
