@@ -4,6 +4,8 @@ Everything here can be checked on-chain. Times are UTC.
 
 ## 2026-12-27
 
+- Added [ROADMAP.md](ROADMAP.md) and [SECURITY.md](SECURITY.md): what ships next, and how to report a bug.
+- README: the Collect call and what the app reads from Base.
 - Live stats in the app, read from Base on every refresh: tokens staked and their share of circulation, tokens burned, ETH set aside for stakers in the current epoch, and how far the market price sits above the floor.
 - Collect button in the app. It shows the fees waiting at Clanker and lets anyone bring them into the reserve with one transaction. Until now this happened only when someone staked, claimed or redeemed.
 - Brand kit: logo and banner in [brand/](brand/).

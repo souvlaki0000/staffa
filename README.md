@@ -10,7 +10,7 @@ Chart: https://dexscreener.com/base/0x023527e5abe959be78b9c55e37bdc55208bdc5b8e9
 
 What changed and when: [CHANGELOG.md](CHANGELOG.md)
 
-Common questions: [FAQ.md](FAQ.md) · How staking works: [STAKING.md](STAKING.md)
+Common questions: [FAQ.md](FAQ.md) · How staking works: [STAKING.md](STAKING.md) · What is next: [ROADMAP.md](ROADMAP.md) · Found a bug: [SECURITY.md](SECURITY.md)
 
 **Status: live on Base since 25 December 2026.**
 
@@ -75,8 +75,20 @@ There is no server, no database, no analytics and no key. The app talks to Base 
 | Stake | Approve the exact amount, then `stake` |
 | Redeem | Approve the exact amount, then `redeem`, which burns the tokens |
 | Claim, unstake | `claim`, `unstake` |
+| Collect fees | `collect`, which brings the fees waiting at Clanker into the reserve. Anyone can call it |
 
 Each transaction is simulated before your wallet opens. Swaps allow 2% of price movement.
+
+## What the app reads
+
+Nothing comes from a server of ours. On every refresh the app asks Base for:
+
+- the reserve, the circulating supply, the stake and the current epoch, with one call to `look` on the reserve contract
+- the market price, from the Uniswap v4 pool
+- the fees waiting for the reserve at the Clanker escrow
+- the tokens held by the burn address
+
+The floor, the share staked and the gap between price and floor are computed in your browser from these.
 
 ## Build
 
