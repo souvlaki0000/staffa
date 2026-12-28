@@ -2324,6 +2324,7 @@ const Chain = (() => {
           ['Your part of the stake', n((f(s) / f(all)) * 100, 2) + '%'],
           ['Counts from', at(raw.epoch + 1n)],
           ['Can leave from', at(raw.epoch + 2n)],
+          ...(past && past.length ? [[`Paid on this amount, last ${Math.min(3, past.length)} epochs`, E(m * past.slice(-3).reduce((t, r) => t + Number(r.paid) / 1e21, 0))]] : []),
         ];
       }
       if (tab === 'redeem')
@@ -2397,7 +2398,7 @@ const Chain = (() => {
               ])),
         raw && (($('claim').disabled = busy || !raw.claim), ($('unstake').disabled = busy || !raw.mine || held())),
         ($('w-none').hidden = !off()),
-        ($('a-epoch').textContent = raw ? `${E(f(raw.pot))} so far in this epoch for stakers.` : ''),
+        ($('a-epoch').textContent = raw ? `${E(f(raw.pot))} so far in this epoch for stakers.${raw.mine && raw.active ? ` Your share so far: ${E((f(raw.pot) * Number(raw.mine)) / Number(raw.active))}.` : ''}` : ''),
         ($('a-wait').textContent = raw ? (raw.waiting ? `${E(f(raw.waiting))} in fees are waiting at Clanker. Anyone can bring them into the reserve.` : 'No fees are waiting at Clanker right now.') : ''),
         raw && ($('collect').disabled = busy || !raw.waiting),
         ($('log').hidden = !log.length),
@@ -2689,7 +2690,8 @@ const Chain = (() => {
     ($('toc').innerHTML = [...document.querySelectorAll('.doc h2')].map((h) => `<a href="#${h.id}">${h.textContent}</a>`).join('')));
   const live = Chain.live,
     SY = CONFIG.symbol;
-  let raw = null,
+  let past = null,
+    raw = null,
     tab = 'buy',
     busy = !1,
     exact = null,
@@ -2750,6 +2752,7 @@ const Chain = (() => {
       when = (t) => new Date(t * 1e3).toISOString().slice(5, 16).replace('T', ' '),
       total = l.reduce((a, r) => a + per(r.paid), 0),
       days = l.length / 3;
+    past = l;
     $('paid').hidden = !l.length;
     $('p-sum').textContent = `1M staked ${CONFIG.symbol} earned ${E(total)} over the last ${l.length} epochs (${n(days, 1)} days).`;
     $('p-rows').innerHTML = l
