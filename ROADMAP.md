@@ -8,8 +8,11 @@ The reserve contract is not on this list. It has no owner and cannot be changed.
 
 - **WalletConnect.** Connect any mobile wallet with a QR code, on top of the six direct links.
 - **Verified source.** The reserve contract verified on the block explorer, so it can be read there without this repository.
-- **Epoch history.** What stakers were paid, epoch by epoch, read from the contract events.
 - **Final burn.** The 6.5% of the supply still held from launch goes to the burn address.
+
+## Shipped this week
+
+- **Epoch history.** What stakers were paid, epoch by epoch, read from the contract. Live since 28 December.
 
 ## After that
 

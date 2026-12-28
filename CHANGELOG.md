@@ -2,6 +2,11 @@
 
 Everything here can be checked on-chain. Times are UTC.
 
+## 2026-12-28
+
+- Epoch history in the app: what one million staked tokens were paid at each 8-hour epoch since launch, and the total over the period. Read from `accAt` on the reserve contract, no server and no event scan.
+- Second burn: 13,166,843 STAFFA sent to the burn address on 27 December. 63,052,405 burned in total, 6.3% of the supply. [Transaction](https://basescan.org/tx/0x905686dfb570bc1afe53131aca67bbf96c3feea230d8550420c916eacfad049c).
+
 ## 2026-12-27
 
 - Added [ROADMAP.md](ROADMAP.md) and [SECURITY.md](SECURITY.md): what ships next, and how to report a bug.
