@@ -8,11 +8,14 @@ The reserve contract is not on this list. It has no owner and cannot be changed.
 
 - **WalletConnect.** Connect any mobile wallet with a QR code, on top of the six direct links.
 - **Verified source.** The reserve contract verified on the block explorer, so it can be read there without this repository.
-- **Final burn.** The 6.5% of the supply still held from launch goes to the burn address.
 
 ## Shipped this week
 
 - **Epoch history.** What stakers were paid, epoch by epoch, read from the contract. Live since 28 December.
+
+## Next week
+
+- **Burn 10% of the supply.** 100,000,000 STAFFA sent to the burn address, with the transaction posted. With the 63,052,405 already burned, that takes the total to 16.3% of the supply.
 
 ## After that
 

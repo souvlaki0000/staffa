@@ -4,6 +4,8 @@ Everything here can be checked on-chain. Times are UTC.
 
 ## 2026-12-28
 
+- Burned tile in the app now shows the share of the total supply, not only the number of tokens.
+- Roadmap: the next burn is set at 10% of the supply, next week.
 - Stake tab: shows what the amount you type would have been paid over the last three epochs. Past payments, not a forecast.
 - Your wallet: shows your share of the ETH set aside for stakers in the current epoch, updated as fees come in.
 - Epoch history in the app: what one million staked tokens were paid at each 8-hour epoch since launch, and the total over the period. Read from `accAt` on the reserve contract, no server and no event scan.
