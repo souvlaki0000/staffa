@@ -19,6 +19,8 @@ def answer(method, params):
     data = params[0]['data']; call = data[:10]
     if call == '0xf826c035':  # look: reserve, circulating, pot, active, pending, mine, waiting, since, claim, epoch
         return word(3 * E18 // 10, 1000 * M, E18 // 20, 8 * M, M, state['staked'], 0, state['since'], state['claim'], epoch)
+    if call == '0xae79e69d':  # accAt: running total of ETH per staked token, one epoch skipped
+        e = int(data[10:], 16); k = max(0, e - (epoch - 6)); return word(0 if e == epoch - 3 else k * 4 * 10 ** 16)
     if call == '0xaa9d21cb':  # quote
         amount, buy = int(data[10 + 64 * 7:10 + 64 * 8], 16), int(data[10 + 64 * 6:10 + 64 * 7], 16)
         return word(int(amount / 2.6e-9) if buy else int(amount * 2.5e-9), 0)
@@ -64,9 +66,11 @@ with sync_playwright() as p:
         state.update(staked=4 * M, since=epoch - 3, claim=5 * 10 ** 14); page.click('[data-t=buy]'); page.evaluate('Chain.onchange()'); page.wait_for_timeout(700)
         for button, call in (('claim', '0x4e71d92d'), ('unstake', '0x2e17de78'), ('collect', '0xe5225381')):
             page.click('#' + button); check(button, sent(1500), [call])
+        rows = page.evaluate("[...document.querySelectorAll('#p-rows tr')].map(r => r.lastChild.textContent)")
+        check('epoch history', (len(rows) > 5, rows[0], rows[1], rows[2]), (True, '0.000040', '0.000080', '0'))
         assert page.evaluate('document.documentElement.scrollWidth - innerWidth') <= 0, 'the page is wider than the screen'
         assert page.evaluate("[...document.querySelectorAll('.four .num')].every(e => e.scrollWidth <= e.clientWidth + 1)"), 'a number is cut'
         assert not errors, errors
-        page.evaluate('scrollTo(0,0)'); page.screenshot(path=os.path.join(ROOT, f'dist/app-{width}.png'))
+        page.screenshot(path=os.path.join(ROOT, f'dist/app-{width}.png'), full_page=True)
     browser.close()
 print('app: all good')
