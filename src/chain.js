@@ -7,6 +7,7 @@ const Chain = (() => {
       claim: '0x4e71d92d',
       collect: '0xe5225381',
       owed: '0x28079e4a',
+      accAt: '0xae79e69d',
       redeem: '0x7cbc2373',
       approve: '0x095ea7b3',
       allowance: '0xdd62ed3e',
@@ -194,12 +195,23 @@ const Chain = (() => {
       eth: BigInt(e || 0),
     };
   }
+  /* ETH paid per million staked tokens, for each closed epoch. accAt is the running total right after an epoch closed. */
+  async function history(now, n = 21) {
+    const last = Number(now) - 1,
+      first = Math.max(C.start || 0, last - n + 1);
+    if (last < first) return [];
+    const ids = Array.from({ length: last - first + 2 }, (_, i) => first - 1 + i),
+      got = (await many(ids.map((e) => ask(R, data('accAt', e))))).map((h) => words(h)[0] || 0n);
+    for (let i = 1; i < got.length; i++) got[i] < got[i - 1] && (got[i] = got[i - 1]); // an epoch nobody touched keeps the last total
+    return ids.slice(1).map((e, i) => ({ epoch: e, end: (e + 1) * 28800, paid: got[i + 1] - got[i] }));
+  }
   const cut = (v) => (v * 98n) / 100n,
     api = {
       live: !!(T && R && C.pool),
       wallets,
       connect,
       read,
+      history,
       reason,
       get me() {
         return me;

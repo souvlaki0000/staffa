@@ -552,11 +552,26 @@
     $('v-app').hidden || clock();
   }, 1e3),
     clock());
-  let qt;
+  let qt,
+    seen = null;
+  const paid = (l) => {
+    const per = (v) => Number(v) / 1e21,
+      when = (t) => new Date(t * 1e3).toISOString().slice(5, 16).replace('T', ' '),
+      total = l.reduce((a, r) => a + per(r.paid), 0),
+      days = l.length / 3;
+    $('paid').hidden = !l.length;
+    $('p-sum').textContent = `1M staked ${CONFIG.symbol} earned ${E(total)} over the last ${l.length} epochs (${n(days, 1)} days).`;
+    $('p-rows').innerHTML = l
+      .slice()
+      .reverse()
+      .map((r) => `<tr><td>${when(r.end)}</td><td>${r.paid ? E(per(r.paid)).replace(' ETH', '') : '0'}</td></tr>`)
+      .join('');
+  };
   async function refresh() {
     if (live) {
       try {
         raw = await Chain.read();
+        raw.epoch !== seen && ((seen = raw.epoch), Chain.history(raw.epoch).then(paid, () => (seen = null)));
       } catch (e) {
         raw || note('Base does not answer right now. ' + Chain.reason(e));
       }

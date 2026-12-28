@@ -12,6 +12,7 @@ const CONFIG = {
   router: '0x6fF5693b99212Da76ad316178A184AB56D299b43',
   quoter: '0x0d5e0F971ED27FBfF6c2837bf31316121532048D',
   view: '0xA3c0c9b65baD0b08107Aa264b0f3dB444b867A71',
+  start: 62438, // the 8-hour epoch in which the pool was created
   escrow: '0x5dd237d1f716C65426CCd2FAe82B95109825FA61',
   permit2: '0x000000000022D473030F116dDEE9F6B43aC78BA3',
 };

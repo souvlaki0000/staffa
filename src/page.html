@@ -971,6 +971,41 @@
         .four.stats {
           margin-top: 4px;
         }
+        .paid {
+          margin-top: 4px;
+          background: var(--deep);
+          padding: clamp(20px, 3vw, 34px);
+        }
+        .paid h2 {
+          font-size: clamp(30px, 3.4vw, 46px);
+        }
+        .paid .soft {
+          margin: 10px 0 18px;
+        }
+        .paid table {
+          width: 100%;
+          max-width: 560px;
+          border-collapse: collapse;
+          font-variant-numeric: tabular-nums;
+        }
+        .paid th,
+        .paid td {
+          text-align: left;
+          padding: 9px 0;
+          border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+          font-size: 15px;
+        }
+        .paid th {
+          color: var(--mist);
+          font-weight: 500;
+        }
+        .paid th:last-child,
+        .paid td:last-child {
+          text-align: right;
+        }
+        .paid .fine {
+          margin-top: 14px;
+        }
         .four.stats .num {
           font-size: clamp(26px, 3vw, 44px);
         }
@@ -1178,6 +1213,15 @@
               <button class="btn" id="collect" style="margin-top: 10px">Collect fees</button>
             </div>
           </div>
+        </div>
+        <div class="paid" id="paid" hidden>
+          <h2>What stakers were paid</h2>
+          <p class="soft" id="p-sum"></p>
+          <table>
+            <thead><tr><th>Epoch closed (UTC)</th><th>ETH per 1M staked</th></tr></thead>
+            <tbody id="p-rows"></tbody>
+          </table>
+          <p class="fine">Read from the reserve contract. Past payments say nothing about the next ones: no trading, no payment.</p>
         </div>
         <ul class="log" id="log"></ul>
       </div>
