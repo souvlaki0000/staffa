@@ -1186,7 +1186,7 @@
         </div>
         <div class="four stats" id="stats">
           <div><span class="num" id="s-staked"></span><span id="s-staked-l">Staked</span></div>
-          <div><span class="num" id="s-burned"></span><span>Burned for good</span></div>
+          <div><span class="num" id="s-burned"></span><span id="s-burned-l">Burned for good</span></div>
           <div><span class="num" id="s-pot"></span><span>ETH for stakers this epoch</span></div>
           <div><span class="num" id="s-ratio"></span><span>Market price over floor</span></div>
         </div>
@@ -2365,6 +2365,7 @@ const Chain = (() => {
         ($('s-staked').textContent = raw ? M(f(raw.active + raw.pending, 24)) : '–'),
         ($('s-staked-l').textContent = raw && raw.circ ? `Staked, ${n((Number(raw.active + raw.pending) / Number(raw.circ)) * 100, 1)}% of circulation` : 'Staked'),
         ($('s-burned').textContent = raw ? M(f(raw.burned, 24)) : '–'),
+        ($('s-burned-l').textContent = raw ? `Burned for good, ${n(f(raw.burned, 24) / 10, 1)}% of supply` : 'Burned for good'),
         ($('s-pot').textContent = raw ? big(f(raw.pot)) : '–'),
         ($('s-ratio').textContent = raw && floor() ? n(raw.price / floor(), 0) + '×' : '–'),
         !live)
