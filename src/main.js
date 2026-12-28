@@ -174,6 +174,7 @@
         ($('s-staked').textContent = raw ? M(f(raw.active + raw.pending, 24)) : '–'),
         ($('s-staked-l').textContent = raw && raw.circ ? `Staked, ${n((Number(raw.active + raw.pending) / Number(raw.circ)) * 100, 1)}% of circulation` : 'Staked'),
         ($('s-burned').textContent = raw ? M(f(raw.burned, 24)) : '–'),
+        ($('s-burned-l').textContent = raw ? `Burned for good, ${n(f(raw.burned, 24) / 10, 1)}% of supply` : 'Burned for good'),
         ($('s-pot').textContent = raw ? big(f(raw.pot)) : '–'),
         ($('s-ratio').textContent = raw && floor() ? n(raw.price / floor(), 0) + '×' : '–'),
         !live)
