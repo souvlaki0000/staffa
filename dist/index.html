@@ -973,6 +973,41 @@
         .four.stats {
           margin-top: 4px;
         }
+        .paid {
+          margin-top: 4px;
+          background: var(--deep);
+          padding: clamp(20px, 3vw, 34px);
+        }
+        .paid h2 {
+          font-size: clamp(30px, 3.4vw, 46px);
+        }
+        .paid .soft {
+          margin: 10px 0 18px;
+        }
+        .paid table {
+          width: 100%;
+          max-width: 560px;
+          border-collapse: collapse;
+          font-variant-numeric: tabular-nums;
+        }
+        .paid th,
+        .paid td {
+          text-align: left;
+          padding: 9px 0;
+          border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+          font-size: 15px;
+        }
+        .paid th {
+          color: var(--mist);
+          font-weight: 500;
+        }
+        .paid th:last-child,
+        .paid td:last-child {
+          text-align: right;
+        }
+        .paid .fine {
+          margin-top: 14px;
+        }
         .four.stats .num {
           font-size: clamp(26px, 3vw, 44px);
         }
@@ -1180,6 +1215,15 @@
               <button class="btn" id="collect" style="margin-top: 10px">Collect fees</button>
             </div>
           </div>
+        </div>
+        <div class="paid" id="paid" hidden>
+          <h2>What stakers were paid</h2>
+          <p class="soft" id="p-sum"></p>
+          <table>
+            <thead><tr><th>Epoch closed (UTC)</th><th>ETH per 1M staked</th></tr></thead>
+            <tbody id="p-rows"></tbody>
+          </table>
+          <p class="fine">Read from the reserve contract. Past payments say nothing about the next ones: no trading, no payment.</p>
         </div>
         <ul class="log" id="log"></ul>
       </div>
@@ -1415,6 +1459,7 @@ const CONFIG = {
   router: '0x6fF5693b99212Da76ad316178A184AB56D299b43',
   quoter: '0x0d5e0F971ED27FBfF6c2837bf31316121532048D',
   view: '0xA3c0c9b65baD0b08107Aa264b0f3dB444b867A71',
+  start: 62438, // the 8-hour epoch in which the pool was created
   escrow: '0x5dd237d1f716C65426CCd2FAe82B95109825FA61',
   permit2: '0x000000000022D473030F116dDEE9F6B43aC78BA3',
 };
@@ -1902,6 +1947,7 @@ const Chain = (() => {
       claim: '0x4e71d92d',
       collect: '0xe5225381',
       owed: '0x28079e4a',
+      accAt: '0xae79e69d',
       redeem: '0x7cbc2373',
       approve: '0x095ea7b3',
       allowance: '0xdd62ed3e',
@@ -2089,12 +2135,23 @@ const Chain = (() => {
       eth: BigInt(e || 0),
     };
   }
+  /* ETH paid per million staked tokens, for each closed epoch. accAt is the running total right after an epoch closed. */
+  async function history(now, n = 21) {
+    const last = Number(now) - 1,
+      first = Math.max(C.start || 0, last - n + 1);
+    if (last < first) return [];
+    const ids = Array.from({ length: last - first + 2 }, (_, i) => first - 1 + i),
+      got = (await many(ids.map((e) => ask(R, data('accAt', e))))).map((h) => words(h)[0] || 0n);
+    for (let i = 1; i < got.length; i++) got[i] < got[i - 1] && (got[i] = got[i - 1]); // an epoch nobody touched keeps the last total
+    return ids.slice(1).map((e, i) => ({ epoch: e, end: (e + 1) * 28800, paid: got[i + 1] - got[i] }));
+  }
   const cut = (v) => (v * 98n) / 100n,
     api = {
       live: !!(T && R && C.pool),
       wallets,
       connect,
       read,
+      history,
       reason,
       get me() {
         return me;
@@ -2686,11 +2743,26 @@ const Chain = (() => {
     $('v-app').hidden || clock();
   }, 1e3),
     clock());
-  let qt;
+  let qt,
+    seen = null;
+  const paid = (l) => {
+    const per = (v) => Number(v) / 1e21,
+      when = (t) => new Date(t * 1e3).toISOString().slice(5, 16).replace('T', ' '),
+      total = l.reduce((a, r) => a + per(r.paid), 0),
+      days = l.length / 3;
+    $('paid').hidden = !l.length;
+    $('p-sum').textContent = `1M staked ${CONFIG.symbol} earned ${E(total)} over the last ${l.length} epochs (${n(days, 1)} days).`;
+    $('p-rows').innerHTML = l
+      .slice()
+      .reverse()
+      .map((r) => `<tr><td>${when(r.end)}</td><td>${r.paid ? E(per(r.paid)).replace(' ETH', '') : '0'}</td></tr>`)
+      .join('');
+  };
   async function refresh() {
     if (live) {
       try {
         raw = await Chain.read();
+        raw.epoch !== seen && ((seen = raw.epoch), Chain.history(raw.epoch).then(paid, () => (seen = null)));
       } catch (e) {
         raw || note('Base does not answer right now. ' + Chain.reason(e));
       }
